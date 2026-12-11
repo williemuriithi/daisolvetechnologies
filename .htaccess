@@ -27,6 +27,9 @@ RewriteRule ^ /brands/%1 [L,R=301]
 RewriteCond %{THE_REQUEST} \s/+(shop|brands|blog|wishlist|account|checkout|admin)\.html[\s?]
 RewriteRule ^ /%1 [L,R=301]
 
+# 3b) Permanent redirect: /product/{slug} -> /shop/{slug} (slug and query string preserved)
+RewriteRule ^product/([^/]+)/?$ /shop/$1 [L,R=301]
+
 # 4) Clean URL -> real file (internal, the address bar does not change)
 RewriteRule ^home/?$ index.html [L]
 RewriteRule ^shop/?$ shop.html [L]
