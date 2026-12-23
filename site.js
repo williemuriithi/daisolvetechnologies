@@ -456,17 +456,17 @@ function renderProductPage() {
     {icon: 'cell_tower', title: `${net} Network`, sub: p.net === '5g' ? '5G ready, 4G compatible' : '4G LTE'},
     {icon: 'star', title: `${p.rating.toFixed(1)} / 5 Rating`, sub: `${p.reviews} customer reviews`}
   ];
-  const PURCHASE = {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA Pochi, bank, card or PayPal']]};
+  const PURCHASE = {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA M-PESA Pochi or cash']]};
   const specGroups = D.specs ? D.specs.concat([PURCHASE]) : [
     {title: 'General Information', icon: 'info', items: [['Brand', p.brand], ['Model', p.name], ['Condition', 'Brand new, factory sealed'], ['Warranty', warranty]]},
     {title: 'Memory & Network', icon: 'memory', items: [['RAM', p.ram ? p.ram + 'GB' : '-'], ['Storage', stor || '-'], ['Network', net], ['Customer Rating', `${p.rating.toFixed(1)} / 5 (${p.reviews} reviews)`]]},
     ...((p.chips || []).length ? [{title: 'Key Highlights', icon: 'bolt', items: p.chips.map(c => ['Highlight', c])}] : []),
-    {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA Pochi, bank, card or PayPal']]}
+    {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA M-PESA Pochi or cash']]}
   ];
   const faqs = (D.faqsExtra || []).concat(D.faqs || [
     ['Does this phone come with a warranty?', 'Yes. Every phone is brand sealed and covered by the manufacturer\'s warranty, usually 1–2 years depending on brand and model. Claims are handled through the brand\'s certified service centres.'],
-    ['How does delivery work?', 'In Nairobi we deliver within about 3 hours once your payment is confirmed. Outside Nairobi we dispatch by parcel to your town, anywhere in Kenya. The delivery fee depends on your location and we confirm it before you pay.'],
-    ['How can I pay?', 'We accept M-PESA Pochi la Biashara (+254 790 835039), bank transfer, Visa, Mastercard and PayPal. You can also order through WhatsApp and we will guide you.'],
+    ['How does delivery work?', 'In Nairobi we deliver within about 3 hours once your order is confirmed. Outside Nairobi we dispatch by parcel to your town, anywhere in Kenya. The delivery fee depends on your location and we confirm it before you pay.'],
+    ['How can I pay?', 'We accept M-PESA Pochi la Biashara (+254 790 835039) and cash (at shop collection or Nairobi delivery). You can also order through WhatsApp and we will guide you.'],
     ['Can I collect the phone from your shop?', 'Yes. You can collect it at Jamia Shopping Mall, Nairobi CBD. Message us on WhatsApp first so we can confirm the phone is ready for you.']
   ]);
   const reviews = D.reviews || [];
@@ -489,8 +489,8 @@ function renderProductPage() {
   };
   const trust = [
     ['verified_user', 'text-primary', 'Warranty', hasWarranty ? p.corner + '. Covered by the manufacturer with local repair support through certified service centres.' : 'Covered by the manufacturer warranty (1–2 years depending on brand) with local repair support.'],
-    ['security', 'text-mpesa-green', 'Payment Assurance', 'M-PESA Pochi (+254 790 835039), bank transfer, Visa, Mastercard or PayPal.'],
-    ['local_shipping', 'text-primary', 'Express Delivery', 'About 3 hours in Nairobi once payment is confirmed; countrywide parcels dispatched safely.'],
+    ['security', 'text-mpesa-green', 'Payment Assurance', 'M-PESA Pochi (+254 790 835039) or cash.'],
+    ['local_shipping', 'text-primary', 'Express Delivery', 'About 3 hours in Nairobi once your order is confirmed; countrywide parcels dispatched safely.'],
     ['sync', 'text-primary', 'Genuine Guarantee', 'Brand new and factory sealed, collected or delivered exactly as it left the box.']
   ];
   const ratingBars = D.breakdown ? `<div class="space-y-1.5 min-w-[180px]">${[5, 4, 3, 2, 1].map(n => `<div class="flex items-center gap-2 text-[12px]"><span class="w-7 text-outline">${n} ★</span><div class="flex-1 bg-surface-container rounded-full h-2 overflow-hidden"><div class="bg-primary h-full rounded-full" style="width: ${D.breakdown[n] || 0}%"></div></div><span class="w-7 text-right font-medium text-price-primary">${D.breakdown[n] || 0}%</span></div>`).join('')}</div>` : '';
@@ -524,7 +524,7 @@ ${D.colors && D.colors.length ? `<div class="mt-5"><div class="flex justify-betw
 <button class="flex-1 bg-primary hover:bg-primary-container text-on-primary font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-150 active:scale-95" data-pd-add type="button">${ic('shopping_bag', 'text-xl')}<span>Add to Cart</span></button>
 <button aria-label="Save to wishlist" class="w-11 h-11 rounded-lg border border-surface-border text-on-surface-variant hover:text-primary hover:bg-surface-subtle flex items-center justify-center active:scale-95 transition-colors" id="pdWish" type="button">${ic('favorite', 'text-xl')}</button>
 </div>
-<button class="w-full bg-mpesa-green hover:opacity-95 text-white font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-150 active:scale-95" data-pd-buy type="button">${ic('payments', 'text-xl')}<span>Buy Now (M-PESA · Card · Bank)</span></button>
+<button class="w-full bg-mpesa-green hover:opacity-95 text-white font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-150 active:scale-95" data-pd-buy type="button">${ic('payments', 'text-xl')}<span>Buy Now (M-PESA or Cash)</span></button>
 <a class="w-full border border-surface-border hover:bg-surface-subtle text-price-primary font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 transition-all duration-150 active:scale-95" href="${waLink(waMsg)}" rel="noopener" target="_blank">${ic('chat', 'text-mpesa-green text-xl fill', true)}<span>Order via WhatsApp (Talk to an Agent)</span></a>
 </div>
 <div class="mt-6 pt-4 border-t border-surface-border space-y-2.5">${trust.map(t => `<div class="flex items-start gap-2.5 text-body-sm font-body-sm">${ic(t[0], t[1] + ' text-lg')}<span class="text-on-surface"><strong>${t[2]}:</strong> ${esc(t[3])}</span></div>`).join('')}</div>
@@ -594,10 +594,7 @@ function firstError(form) { const e = $('[data-err]:not(.hidden)', form); if (e)
 /* ---------- Checkout ---------- */
 const PAY = {
   pochi: {label: 'M-PESA Pochi la Biashara', icon: 'smartphone'},
-  bank: {label: 'Bank transfer', icon: 'account_balance'},
-  card: {label: 'Visa / Mastercard', icon: 'credit_card'},
-  paypal: {label: 'PayPal', icon: 'payments'},
-  intl: {label: 'Other international provider', icon: 'public'}
+  cash: {label: 'Cash', icon: 'payments'}
 };
 const DELIV = {
   pickup: 'Collect at Jamia Shopping Mall, Nairobi CBD',
@@ -609,10 +606,7 @@ function payNote(m, total) {
   const t = kes(total);
   return ({
     pochi: `<p>Send <b>${t}</b> to <b>${PHONE}</b> using <b>M-PESA Pochi la Biashara</b> and keep the M-PESA message. After placing the order, send it on WhatsApp so we can confirm your payment.</p><button class="mt-2 text-xs font-bold text-primary underline" data-copy="0790835039" type="button">Copy Pochi number</button>`,
-    bank: `<p>Bank transfers are accepted. We will send the account details on WhatsApp as soon as you place the order. Use your order ID as the payment reference.</p>`,
-    card: `<p>Visa and Mastercard are accepted. We will send you a secure payment link for <b>${t}</b> once the order is placed. Never type card details into this page or into WhatsApp chats.</p>`,
-    paypal: `<p>PayPal is accepted. We will send a PayPal payment request to your email address, so please add your email above. The amount is converted at the rate shown on the request.</p>`,
-    intl: `<p>We accept other international payment providers. Tell us which one you prefer in the notes and we will confirm availability and send instructions.</p>`
+    cash: `<p>Pay <b>${t}</b> in cash when you collect at Jamia Shopping Mall, or to our rider on delivery within Nairobi.</p>`
   })[m];
 }
 const payVal = f => (f.querySelector('input[name="pay"]:checked') || {}).value;
@@ -629,7 +623,7 @@ ${items.map(x => `<div class="flex justify-between gap-3"><span class="text-seco
 </div>
 ${fld('Full name', 'name', 'text', 'autocomplete="name"', u.name || '')}
 ${fld('Phone / WhatsApp number', 'phone', 'tel', 'autocomplete="tel" placeholder="07XX XXX XXX or +country code"', u.phone || '')}
-${fld('Email <span class="font-normal text-secondary">(required for PayPal and card payments)</span>', 'email', 'email', 'autocomplete="email"', u.email || '')}
+${fld('Email <span class="font-normal text-secondary">(optional)</span>', 'email', 'email', 'autocomplete="email"', u.email || '')}
 <div><label class="block text-label-md font-label-md text-price-primary mb-1" for="f_delivery">Delivery</label>
 <select class="${inputCls}" id="f_delivery" name="delivery">${Object.entries(DELIV).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
 <div class="hidden" id="addrWrap"><label class="block text-label-md font-label-md text-price-primary mb-1" for="f_address">Delivery address</label><textarea class="w-full px-3 py-2 bg-surface-subtle border border-surface-border rounded-lg text-body-md focus:outline-none focus:border-primary-container" id="f_address" name="address" placeholder="Town, estate / street, landmark" rows="2"></textarea><p class="text-xs text-danger mt-1 hidden" data-err="address"></p></div>
@@ -644,7 +638,9 @@ ${fld('Email <span class="font-normal text-secondary">(required for PayPal and c
 </form>`);
   const form = $('#checkoutForm', box);
   const upd = () => {
-    const m = payVal(form), d = form.delivery.value;
+    const d = form.delivery.value, cashOk = d === 'pickup' || d === 'nairobi', cash = form.querySelector('input[value="cash"]');
+    cash.disabled = !cashOk; if (!cashOk && cash.checked) form.querySelector('input[value="pochi"]').checked = true;
+    const m = payVal(form);
     $('#payNote', box).innerHTML = payNote(m, cartTotal());
     $('#refWrap', box).classList.toggle('hidden', m !== 'pochi');
     $('#addrWrap', box).classList.toggle('hidden', d === 'pickup');
@@ -657,8 +653,7 @@ ${fld('Email <span class="font-normal text-secondary">(required for PayPal and c
     const m = payVal(form), d = form.delivery.value;
     setErr(form, 'name', v('name').length < 2 ? 'Enter your full name.' : '');
     setErr(form, 'phone', !okPhone(v('phone')) ? 'Enter a valid phone number.' : '');
-    const needEmail = m === 'paypal' || m === 'card';
-    setErr(form, 'email', v('email') && !okEmail(v('email')) ? 'Enter a valid email address.' : (needEmail && !v('email') ? 'Email is required for this payment method.' : ''));
+    setErr(form, 'email', v('email') && !okEmail(v('email')) ? 'Enter a valid email address.' : '');
     setErr(form, 'address', d !== 'pickup' && v('address').length < 4 ? 'Enter where we should deliver.' : '');
     if ($('[data-err]:not(.hidden)', form)) { firstError(form); return; }
     const id = 'DAI-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 90 + 10);
@@ -694,7 +689,7 @@ function orderText(o) {
   return `*New order ${o.id}*\n` + o.items.map(i => `• ${i.name} x${i.qty} – ${kes(i.price * i.qty)}`).join('\n') +
     `\n*Total:* ${kes(o.total)}\n*Name:* ${o.customer.name}\n*Phone:* ${o.customer.phone}` + (o.customer.email ? `\n*Email:* ${o.customer.email}` : '') +
     `\n*Delivery:* ${DELIV[o.delivery]}` + (o.address ? `\n*Address:* ${o.address}` : '') +
-    `\n*Payment:* ${PAY[o.pay].label}` + (o.ref ? `\n*M-PESA code:* ${o.ref}` : '') + (o.notes ? `\n*Notes:* ${o.notes}` : '');
+    `\n*Payment:* ${(PAY[o.pay] || {label: o.pay}).label}` + (o.ref ? `\n*M-PESA code:* ${o.ref}` : '') + (o.notes ? `\n*Notes:* ${o.notes}` : '');
 }
 function showOrderDone(o) {
   const box = openModal(`<div class="p-6 text-center">
@@ -727,7 +722,7 @@ function openTrack(prefill) {
     if (!o) { out.innerHTML = `<div class="p-3 bg-tertiary-fixed/40 rounded-lg text-body-sm text-on-surface">We could not find <b>${esc(id)}</b> on this device. If you ordered on another phone, send the order ID on WhatsApp and we will check it for you.<a class="mt-3 h-10 border border-mpesa-green text-mpesa-green rounded-lg text-label-md font-bold flex items-center justify-center gap-2" href="${waLink('Hello Daisolve, please check the status of order ' + id)}" rel="noopener" target="_blank">${icon('chat', 'text-lg')}<span>Ask on WhatsApp</span></a></div>`; return; }
     const steps = [['Order received', 'We have your order details.', true], ['Payment confirmation', 'We confirm your payment after you send the order on WhatsApp.', false],
       [o.delivery === 'pickup' ? 'Ready for collection' : 'Out for delivery', o.delivery === 'pickup' ? 'Collect at Jamia Shopping Mall, Nairobi CBD.' : 'Your phone is dispatched after payment is confirmed.', false], [o.delivery === 'pickup' ? 'Collected' : 'Delivered', '', false]];
-    out.innerHTML = `<div class="p-3 bg-surface-subtle border border-surface-border rounded-lg text-body-sm"><div class="flex justify-between"><b class="text-price-primary">${o.id}</b><span class="text-secondary">${new Date(o.date).toLocaleDateString('en-KE', {day: 'numeric', month: 'short', year: 'numeric'})}</span></div><p class="text-secondary mt-1">${o.items.map(i => esc(i.name) + ' × ' + i.qty).join(', ')} · ${kes(o.total)}</p><p class="text-secondary">Payment: ${PAY[o.pay].label}</p></div>
+    out.innerHTML = `<div class="p-3 bg-surface-subtle border border-surface-border rounded-lg text-body-sm"><div class="flex justify-between"><b class="text-price-primary">${o.id}</b><span class="text-secondary">${new Date(o.date).toLocaleDateString('en-KE', {day: 'numeric', month: 'short', year: 'numeric'})}</span></div><p class="text-secondary mt-1">${o.items.map(i => esc(i.name) + ' × ' + i.qty).join(', ')} · ${kes(o.total)}</p><p class="text-secondary">Payment: ${(PAY[o.pay] || {label: o.pay}).label}</p></div>
 <ol class="mt-4 space-y-3">${steps.map((s, i) => `<li class="flex gap-3"><span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${s[2] ? 'bg-mpesa-green text-white' : (i === 1 ? 'bg-primary-container text-white' : 'bg-surface-border text-secondary')}">${s[2] ? '✓' : i + 1}</span><span><b class="block text-label-md text-price-primary">${s[0]}</b><span class="text-xs text-secondary">${s[1]}</span></span></li>`).join('')}</ol>
 <a class="mt-4 h-10 border border-mpesa-green text-mpesa-green rounded-lg text-label-md font-bold flex items-center justify-center gap-2 hover:bg-mpesa-green hover:text-white transition-colors" href="${waLink(orderText(o))}" rel="noopener" target="_blank">${icon('chat', 'text-lg')}<span>Send order details on WhatsApp</span></a>`;
   };
@@ -970,10 +965,10 @@ function articleList() { location.href = '/blog'; }
 const li = a => `<ul class="list-disc pl-5 space-y-1.5">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const INFO = {
   warranty: ['Warranty policy', `<p>Every phone is brand sealed and covered by the manufacturer's warranty, usually 1–2 years depending on brand and model. Apple phones carry the official 1-year Apple warranty.</p>${li(['Claims are handled through the brand\'s certified service centres (for example Carlcare for Tecno and Infinix, and Samsung service centres).', 'Keep your receipt and the original box.', 'Physical damage, liquid damage and unauthorised repairs are not covered.', 'If your phone has a fault on arrival, message us on WhatsApp with your order ID and we will help you through the claim.'])}`],
-  delivery: ['Same-day Nairobi delivery', `${li(['Nairobi: delivery within about 3 hours once your payment is confirmed.', 'Outside Nairobi: we dispatch by parcel to your town, anywhere in Kenya.', 'International shipping is available on request.', 'The delivery fee depends on your location. We confirm it on WhatsApp before you pay.', 'Free collection at Jamia Shopping Mall, Nairobi CBD. Bring your ID and order ID.'])}<p class="mt-3">Open Mon – Sat 8:00 AM – 7:30 PM and Sun 10:00 AM – 4:00 PM.</p>`],
-  trade: ['Trade-in program', `<p>Bring your current phone, get its value as credit toward a new one, and pay the balance by M-PESA Pochi, bank transfer, card or PayPal. We inspect the screen, body, battery and function, and confirm the final value at the shop.</p><button class="mt-4 h-11 w-full bg-primary-container text-white rounded-lg text-label-md font-bold" data-act="trade" type="button">Request a valuation</button>`],
-  terms: ['Terms of service', li(['Prices are in Kenya shillings (KSh) and depend on stock. We confirm availability before you pay.', 'An order is confirmed once we have confirmed your payment.', 'We accept M-PESA Pochi la Biashara, bank transfer, Visa, Mastercard, PayPal and other international providers on request.', 'You may inspect your phone and check its IMEI and serial number when you collect or receive it.', 'Warranty is provided by the manufacturer under the warranty policy.', 'Questions? Call or WhatsApp +254 790 835039.'])],
-  privacy: ['Privacy policy', `<p>We collect your name, phone number, email and delivery address only to process your order and support you afterwards. We do not sell your details.</p>${li(['Your cart and wishlist are saved in your browser. Your account details and reviews are stored securely in our database.', 'When you send an order on WhatsApp, it is handled under WhatsApp\'s own terms.', 'Card details are never entered or stored on this website.', 'We use cookies and similar browser storage to keep you signed in, remember your cart and wishlist, and remember your cookie choice. We do not use advertising cookies. <button class="text-primary font-bold underline" data-cookie-settings type="button">Change your cookie choice</button>.', 'To have your details removed, message us on WhatsApp.'])}`]
+  delivery: ['Same-day Nairobi delivery', `${li(['Nairobi: delivery within about 3 hours once your order is confirmed.', 'Outside Nairobi: we dispatch by parcel to your town, anywhere in Kenya.', 'International shipping is available on request.', 'The delivery fee depends on your location. We confirm it on WhatsApp before you pay.', 'Free collection at Jamia Shopping Mall, Nairobi CBD. Bring your ID and order ID.'])}<p class="mt-3">Open Mon – Sat 8:00 AM – 7:30 PM and Sun 10:00 AM – 4:00 PM.</p>`],
+  trade: ['Trade-in program', `<p>Bring your current phone, get its value as credit toward a new one, and pay the balance by M-PESA Pochi or cash. We inspect the screen, body, battery and function, and confirm the final value at the shop.</p><button class="mt-4 h-11 w-full bg-primary-container text-white rounded-lg text-label-md font-bold" data-act="trade" type="button">Request a valuation</button>`],
+  terms: ['Terms of service', li(['Prices are in Kenya shillings (KSh) and depend on stock. We confirm availability before you pay.', 'An order is confirmed once we have confirmed stock and your details with you.', 'We accept M-PESA Pochi la Biashara and cash (at shop collection or Nairobi delivery).', 'You may inspect your phone and check its IMEI and serial number when you collect or receive it.', 'Warranty is provided by the manufacturer under the warranty policy.', 'Questions? Call or WhatsApp +254 790 835039.'])],
+  privacy: ['Privacy policy', `<p>We collect your name, phone number, email and delivery address only to process your order and support you afterwards. We do not sell your details.</p>${li(['Your cart and wishlist are saved in your browser. Your account details and reviews are stored securely in our database.', 'When you send an order on WhatsApp, it is handled under WhatsApp\'s own terms.', 'We use cookies and similar browser storage to keep you signed in, remember your cart and wishlist, and remember your cookie choice. We do not use advertising cookies. <button class="text-primary font-bold underline" data-cookie-settings type="button">Change your cookie choice</button>.', 'To have your details removed, message us on WhatsApp.'])}`]
 };
 function openInfo(key) {
   const [title, body] = INFO[key];

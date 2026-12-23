@@ -366,7 +366,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('dai_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('dai_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const PAY = {pochi:'M-PESA Pochi', bank:'Bank transfer', card:'Visa / Mastercard', paypal:'PayPal', intl:'International'};
+const PAY = {pochi:'M-PESA Pochi', cash:'Cash'};
 const DELIV = {pickup:'Collect at Jamia Shopping Mall', nairobi:'Same-day Nairobi delivery', kenya:'Countrywide dispatch', intl:'International shipping'};
 const STATUS = {pending:'Pending', dispatched:'In Transit', delivered:'Delivered', cancelled:'Cancelled'};
 const catalog = window.DAI_CATALOG || [];

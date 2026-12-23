@@ -33,7 +33,7 @@ fontSize:{"body-sm":["12px",{lineHeight:"16px"}],"body-md":["14px",{lineHeight:"
 
 <div class="bg-price-primary text-white px-margin py-2 text-center text-label-sm flex items-center justify-center gap-2">
 <span class="material-symbols-outlined text-sm text-mpesa-green" style="font-variation-settings:'FILL' 1;">lock</span>
-<span>Secure checkout • M-PESA, Bank, Card &amp; PayPal • Official Distributor Warranty</span>
+<span>Secure checkout • M-PESA or Cash • Official Distributor Warranty</span>
 </div>
 
 <header class="bg-white sticky top-0 z-40 shadow-sm border-b border-surface-border">
@@ -79,7 +79,7 @@ fontSize:{"body-sm":["12px",{lineHeight:"16px"}],"body-md":["14px",{lineHeight:"
 <div><label class="block text-label-md text-price-primary mb-1" for="phone">Phone / WhatsApp *</label>
 <input id="phone" name="phone" type="tel" class="w-full px-3.5 py-2.5 bg-white border border-surface-border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary" placeholder="07XX XXX XXX or +country code" autocomplete="tel"/></div>
 </div>
-<div><label class="block text-label-md text-price-primary mb-1" for="email">Email <span class="font-normal text-secondary">(required for PayPal and card)</span></label>
+<div><label class="block text-label-md text-price-primary mb-1" for="email">Email <span class="font-normal text-secondary">(optional)</span></label>
 <input id="email" name="email" type="email" class="w-full px-3.5 py-2.5 bg-white border border-surface-border rounded-lg focus:border-primary focus:ring-1 focus:ring-primary" autocomplete="email"/></div>
 <div class="space-y-2 pt-1"><label class="block text-label-md text-price-primary">Delivery</label><div id="delivery" class="space-y-2"></div></div>
 <div id="addrWrap" class="hidden"><label class="block text-label-md text-price-primary mb-1" for="address">Delivery address *</label>
@@ -127,10 +127,7 @@ fontSize:{"body-sm":["12px",{lineHeight:"16px"}],"body-md":["14px",{lineHeight:"
 const WA='254790835039', PHONE='+254 790 835039', POCHI='0790835039';
 const PAY={
   pochi:{label:'M-PESA Pochi la Biashara',icon:'smartphone',d:'Send the amount to our Pochi number and keep the M-PESA message.'},
-  bank:{label:'Bank transfer',icon:'account_balance',d:'Account details are sent on WhatsApp after you order.'},
-  card:{label:'Visa / Mastercard',icon:'credit_card',d:'We send you a secure payment link once the order is placed.'},
-  paypal:{label:'PayPal',icon:'payments',d:'We send a PayPal request to your email address.'},
-  intl:{label:'Other international provider',icon:'public',d:'Tell us your preferred provider in the notes.'}};
+  cash:{label:'Cash',icon:'payments',d:'Pay when you collect at our shop, or when we deliver within Nairobi.'}};
 const DELIV={
   pickup:{label:'Collect at Jamia Shopping Mall, Nairobi CBD',icon:'storefront',d:'Free pickup. Bring your ID and the order ID.',fee:0},
   nairobi:{label:'Same-day delivery in Nairobi',icon:'bolt',d:'Delivery fee depends on your location; confirmed on WhatsApp before you pay.',fee:null},
@@ -151,10 +148,7 @@ const saveCart=()=>{store.set('cart',cart);render()};
 
 function payNote(m,total){const t=kes(total);return({
  pochi:`<p>Send <b>${t}</b> to <b>${PHONE}</b> using <b>M-PESA Pochi la Biashara</b> and keep the M-PESA message. After placing the order, send it on WhatsApp so we can confirm your payment.</p><button type="button" id="copyPochi" class="mt-2 text-xs font-bold text-primary underline">Copy Pochi number</button>`,
- bank:`<p>Bank transfers are accepted. We will send the account details on WhatsApp as soon as you place the order. Use your order ID as the payment reference.</p>`,
- card:`<p>Visa and Mastercard are accepted. We will send you a secure payment link for <b>${t}</b> once the order is placed. Never type card details into this page or into WhatsApp chats.</p>`,
- paypal:`<p>PayPal is accepted. We will send a PayPal payment request to your email, so please add your email above.</p>`,
- intl:`<p>We accept other international payment providers. Tell us which one you prefer in the notes and we will send instructions.</p>`})[m]}
+ cash:`<p>Pay <b>${t}</b> in cash when you collect at Jamia Shopping Mall, or to our rider on delivery within Nairobi. Any delivery fee is confirmed on WhatsApp first.</p>`})[m]}
 
 function render(){
   const L=lines(), n=L.reduce((a,x)=>a+x.q,0), t=subtotal(), d=DELIV[val('delivery')]||DELIV.pickup;
@@ -173,6 +167,9 @@ function render(){
   $('#fee').textContent=fee; $('#fee').className='font-semibold '+(d.fee===0?'text-mpesa-green':'text-price-primary');
   $$('[data-total]').forEach(e=>e.textContent=kes(t+(d.fee||0)));
   $$('.place').forEach(b=>{b.disabled=!L.length;b.classList.toggle('opacity-50',!L.length)});
+  const cashOk=['pickup','nairobi'].includes(val('delivery')), cash=$('input[name="pay"][value="cash"]');
+  cash.disabled=!cashOk; cash.closest('label').classList.toggle('opacity-50',!cashOk);
+  if(!cashOk&&cash.checked)$('input[name="pay"][value="pochi"]').checked=true;
   const m=val('pay'); $('#payNote').innerHTML=payNote(m,t+(d.fee||0)); $('#refWrap').classList.toggle('hidden',m!=='pochi');
   $('#addrWrap').classList.toggle('hidden',val('delivery')==='pickup');
 }
@@ -202,7 +199,7 @@ function fail(id,msg){const e=$('#err');e.textContent=msg;e.classList.remove('hi
 
 function orderText(o){return `*New order ${o.id}*\n`+o.items.map(i=>`• ${i.name} x${i.qty} – ${kes(i.price*i.qty)}`).join('\n')+
  `\n*Total:* ${kes(o.total)}\n*Name:* ${o.customer.name}\n*Phone:* ${o.customer.phone}`+(o.customer.email?`\n*Email:* ${o.customer.email}`:'')+
- `\n*Delivery:* ${DELIV[o.delivery].label}`+(o.address?`\n*Address:* ${o.address}`:'')+`\n*Payment:* ${PAY[o.pay].label}`+
+ `\n*Delivery:* ${DELIV[o.delivery].label}`+(o.address?`\n*Address:* ${o.address}`:'')+`\n*Payment:* ${(PAY[o.pay]||{label:o.pay}).label}`+
  (o.ref?`\n*M-PESA code:* ${o.ref}`:'')+(o.notes?`\n*Notes:* ${o.notes}`:'')}
 
 /* Save the order in the database so every admin sees it. Offline? It stays on the device and is retried on the next page load. */
@@ -222,7 +219,6 @@ function placeOrder(e){
   if(v('name').length<2)return fail('name','Enter your full name.');
   if(!okPhone(v('phone')))return fail('phone','Enter a valid phone number.');
   if(v('email')&&!okEmail(v('email')))return fail('email','Enter a valid email address.');
-  if((m==='paypal'||m==='card')&&!v('email'))return fail('email','Email is required for this payment method.');
   if(d!=='pickup'&&v('address').length<4)return fail('address','Enter where we should deliver.');
   const o={id:'DAI-'+Date.now().toString(36).slice(-5).toUpperCase()+Math.floor(Math.random()*90+10),date:new Date().toISOString(),
     items:L.map(({p,q})=>({id:p.id,name:p.name,price:p.price,qty:q})),total:subtotal()+(DELIV[d].fee||0),
