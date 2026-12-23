@@ -518,7 +518,7 @@ document.addEventListener('dai-consent',function(e){var g=e.detail==='all'?'gran
     });
   }
   function set(open) {
-    if (open) { count(); search.value = ''; filter(); }
+    if (open) { search.value = ''; filter(); }
     panel.classList.toggle('hidden', !open);
     btn.setAttribute('aria-expanded', open);
     document.getElementById('brandChevron').classList.toggle('rotate-180', open);

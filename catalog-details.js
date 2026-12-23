@@ -42,5 +42,5 @@
       ]
     }
   };
-  (window.DAI_CATALOG || []).forEach(function (p) { if (!p.details && DETAILS[p.id]) p.details = DETAILS[p.id]; });
+  (window.DAI_CATALOG || []).forEach(function (p) { if (DETAILS[p.id]) p.details = Object.assign({}, DETAILS[p.id], p.details); });
 })();

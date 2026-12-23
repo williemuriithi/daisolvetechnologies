@@ -417,19 +417,21 @@ function renderProductPage() {
   const meta = $('meta[name="description"]') || document.head.appendChild(Object.assign(document.createElement('meta'), {name: 'description'}));
   meta.content = `Buy the ${p.name} at ${kes(p.price)} from Daisolve Technologies, Jamia Shopping Mall, Nairobi. Brand sealed with warranty.`;
   const hasWarranty = p.corner && /warrant|care/i.test(p.corner);
-  const warranty = hasWarranty ? p.corner : 'Manufacturer warranty (1–2 years depending on brand)';
+  const released = D.released ? niceDate(D.released) : '';
+  const warranty = D.warranty ? D.warranty : hasWarranty ? p.corner : 'Manufacturer warranty (1–2 years depending on brand)';
   const FILL = `style="font-variation-settings: 'FILL' 1;"`;
   const ic = (n, c = '', fill) => `<span class="material-symbols-outlined ${c}"${fill ? ' ' + FILL : ''}>${n}</span>`;
   const stars = (r, c) => Array.from({length: 5}, (_, i) => ic(r >= i + 0.75 ? 'star' : r >= i + 0.25 ? 'star_half' : 'star_outline', c, true)).join('');
 
   /* data with graceful fallbacks (details in catalog.js override these) */
-  const gal = (D.gallery && D.gallery.length) ? D.gallery : [{src: p.img, label: 'Front'}];
+  const gal = (D.images && D.images.length) ? [p.img].concat(D.images).map((src, i) => ({src: esc(src), label: 'Photo ' + (i + 1)}))
+    : (D.gallery && D.gallery.length) ? D.gallery : [{src: p.img, label: 'Front'}];
   const hero = D.hero || gal[0].src;
   if (window.daiSEO) {
     const path = '/shop/' + encodeURIComponent(p.id), url = daiSEO.ORIGIN + path;
     const imgs = gal.map(g => daiSEO.abs(g.src)).filter(Boolean);
     const specLine = [p.ram ? p.ram + 'GB RAM' : '', stor, net !== 'Network' ? net : ''].filter(Boolean).join(', ');
-    const desc = `Buy the ${p.name} in Kenya for ${kes(p.price)}. ${specLine ? specLine + '. ' : ''}Brand new with warranty, M-PESA payment and same-day Nairobi delivery.`;
+    const desc = D.shortDesc || `Buy the ${p.name} in Kenya for ${kes(p.price)}. ${specLine ? specLine + '. ' : ''}Brand new with warranty, M-PESA payment and same-day Nairobi delivery.`;
     daiSEO.set({
       title: `${p.name} Price in Kenya | Daisolve`, desc, path, image: imgs[0], type: 'product',
       extra: {'product:price:amount': String(p.price), 'product:price:currency': 'KES'},
@@ -456,12 +458,13 @@ function renderProductPage() {
     {icon: 'cell_tower', title: `${net} Network`, sub: p.net === '5g' ? '5G ready, 4G compatible' : '4G LTE'},
     {icon: 'star', title: `${p.rating.toFixed(1)} / 5 Rating`, sub: `${p.reviews} customer reviews`}
   ];
-  const PURCHASE = {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA M-PESA Pochi or cash']]};
-  const specGroups = D.specs ? D.specs.concat([PURCHASE]) : [
-    {title: 'General Information', icon: 'info', items: [['Brand', p.brand], ['Model', p.name], ['Condition', 'Brand new, factory sealed'], ['Warranty', warranty]]},
+  const PURCHASE = {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA Pochi or cash']]};
+  const general = {title: 'General Information', icon: 'info', items: [['Brand', p.brand], ['Model', D.model || p.name], ['Condition', D.condition || 'Brand new, factory sealed'], ['Warranty', warranty]].concat(released ? [['Release date', released]] : [])};
+  const specGroups = D.specs && D.specs.length ? (D.specs.some(g => g.title === general.title) ? [] : [general]).concat(D.specs, [PURCHASE]) : [
+    general,
     {title: 'Memory & Network', icon: 'memory', items: [['RAM', p.ram ? p.ram + 'GB' : '-'], ['Storage', stor || '-'], ['Network', net], ['Customer Rating', `${p.rating.toFixed(1)} / 5 (${p.reviews} reviews)`]]},
     ...((p.chips || []).length ? [{title: 'Key Highlights', icon: 'bolt', items: p.chips.map(c => ['Highlight', c])}] : []),
-    {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA M-PESA Pochi or cash']]}
+    {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA Pochi or cash']]}
   ];
   const faqs = (D.faqsExtra || []).concat(D.faqs || [
     ['Does this phone come with a warranty?', 'Yes. Every phone is brand sealed and covered by the manufacturer\'s warranty, usually 1–2 years depending on brand and model. Claims are handled through the brand\'s certified service centres.'],
@@ -514,6 +517,7 @@ ${[['verified', 'text-primary', '100% Genuine'], ['electric_bolt', 'text-primary
 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle text-primary border border-surface-border mb-2.5">${ic('verified', 'text-sm')}<span class="text-label-sm font-label-sm">Genuine ${esc(p.brand)} · Brand Sealed</span></div>
 <h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg text-price-primary">${esc(p.name)}</h1>
 <div class="flex items-center gap-2 mt-2 pb-3 border-b border-surface-border"><div class="flex items-center text-tertiary-container" data-rv-stars="text-base">${stars(p.rating, 'text-base fill')}</div><span class="font-bold text-body-md text-price-primary" data-rv-avg>${p.rating.toFixed(1)}</span><span class="text-outline">·</span><a class="text-primary hover:underline text-body-sm font-body-sm" data-rv-count="paren" href="#reviews">(${p.reviews} Customer Reviews)</a></div>
+${D.shortDesc ? `<p class="mt-3 text-body-md text-on-surface-variant">${esc(D.shortDesc)}</p>` : ''}
 <div class="mt-4 flex items-baseline gap-3 flex-wrap"><span class="text-headline-xl-mobile md:text-headline-xl font-headline-xl text-price-primary">${kes(p.price)}</span>${p.old > p.price ? `<span class="text-price-strikethrough line-through text-body-lg font-body-lg">${kes(p.old)}</span><span class="bg-tertiary-fixed text-on-tertiary-fixed font-bold text-label-sm font-label-sm px-2.5 py-1 rounded-md">Save ${kes(saved)}</span>` : ''}</div>
 <div class="mt-3 p-3 bg-surface-subtle border border-surface-border rounded-lg flex items-start gap-2.5">${ic('inventory', 'text-success mt-0.5')}<div><div class="text-body-sm font-bold text-price-primary">${esc(p.sub || 'Available at Jamia Shopping Mall')}</div><div class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">${ic('schedule', 'text-sm text-tertiary-container')}<span>Order today for <strong>Same-Day Express Delivery</strong> in Nairobi</span></div></div></div>
 <div class="mt-5"><div class="flex justify-between items-center mb-2"><span class="text-label-md font-label-md text-price-primary">Select Storage &amp; RAM:</span><span class="text-body-sm text-primary font-medium">Selected: ${stor}</span></div><div class="grid grid-cols-3 gap-2">${variants.slice(0, 3).map(variantBtn).join('')}</div></div>
@@ -529,11 +533,14 @@ ${D.colors && D.colors.length ? `<div class="mt-5"><div class="flex justify-betw
 </div>
 <div class="mt-6 pt-4 border-t border-surface-border space-y-2.5">${trust.map(t => `<div class="flex items-start gap-2.5 text-body-sm font-body-sm">${ic(t[0], t[1] + ' text-lg')}<span class="text-on-surface"><strong>${t[2]}:</strong> ${esc(t[3])}</span></div>`).join('')}</div>
 </div></section>
-<section class="mb-12"><div class="mb-4"><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">Product Overview</h2><p class="text-body-md text-on-surface-variant mt-1">${esc(D.tagline || `${p.name} from ${p.brand}. Brand new, factory sealed and backed by the manufacturer warranty.`)}</p>${(D.description || []).map(t => `<p class="text-body-md text-on-surface-variant mt-3">${esc(t)}</p>`).join('')}</div>
+<section class="mb-12"><div class="mb-4"><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">Product Overview</h2><p class="text-body-md text-on-surface-variant mt-1">${esc(D.tagline || `${p.name} from ${p.brand}. Brand new, factory sealed and backed by the manufacturer warranty.`)}</p>${(D.longDesc ? D.longDesc.split(/\n\s*\n/) : D.description || []).map(t => `<p class="text-body-md text-on-surface-variant mt-3 whitespace-pre-line">${esc(t)}</p>`).join('')}
+${D.features && D.features.length ? `<h3 class="mt-5 text-headline-sm font-headline-sm text-price-primary">Key features</h3><ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">${D.features.map(f => `<li class="flex items-start gap-2 text-body-md text-on-surface-variant">${ic('check_circle', 'text-lg text-mpesa-green')}<span>${esc(f)}</span></li>`).join('')}</ul>` : ''}
+${D.tags && D.tags.length ? `<div class="mt-4 flex flex-wrap gap-2">${D.tags.map(t => `<span class="px-3 py-1 rounded-full bg-surface-subtle border border-surface-border text-body-sm font-semibold text-primary">${esc(t)}</span>`).join('')}</div>` : ''}</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${highlights.map(h => `<div class="bg-surface-canvas p-5 rounded-xl border border-surface-border shadow-sm flex flex-col justify-between"><div><div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-3">${ic(h.icon, 'text-2xl')}</div><h3 class="text-headline-sm font-headline-sm text-price-primary">${esc(h.title)}</h3><p class="text-body-sm text-on-surface-variant mt-2 leading-relaxed">${esc(h.text)}</p></div><div class="mt-4 pt-3 border-t border-surface-border text-label-sm font-label-sm text-primary flex items-center gap-1"><span>${esc(h.footer)}</span>${ic('arrow_forward', 'text-sm')}</div></div>`).join('')}</div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">${quick.map(q => `<div class="bg-surface-subtle p-3.5 rounded-lg border border-surface-border flex items-center gap-3">${ic(q.icon, 'text-primary text-2xl')}<div><div class="text-body-sm font-bold text-price-primary">${esc(q.title)}</div><div class="text-[12px] text-outline">${esc(q.sub)}</div></div></div>`).join('')}</div></section>
 <section class="mb-12"><div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">Technical Specifications</h2><p class="text-body-sm text-on-surface-variant">Verified details for ${esc(p.name)}</p></div><span class="text-label-sm font-label-sm text-primary bg-surface-subtle px-3 py-1 rounded-full border border-surface-border self-start">${esc(D.model || p.name)}</span></div>
 <div class="bg-surface-canvas rounded-xl border border-surface-border shadow-sm overflow-hidden divide-y divide-surface-border">${specGroups.map(g => `<div class="p-4 sm:p-5"><h3 class="text-headline-sm font-headline-sm text-price-primary flex items-center gap-2 mb-3">${ic(g.icon, 'text-primary')}${esc(g.title)}</h3><dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-body-sm">${g.items.map(it => `<div class="bg-surface-subtle p-2.5 rounded border border-surface-border/60"><dt class="text-outline text-[11px] font-bold uppercase">${esc(it[0])}</dt><dd class="text-price-primary font-semibold mt-0.5">${esc(it[1])}</dd></div>`).join('')}</dl></div>`).join('')}</div></section>
+${D.box && D.box.length ? `<section class="mb-12"><h2 class="mb-4 text-headline-md md:text-headline-lg font-headline-md text-price-primary">What's in the Box</h2><ul class="bg-surface-canvas rounded-xl border border-surface-border shadow-sm p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${D.box.map(x => `<li class="flex items-center gap-2 text-body-md text-price-primary">${ic('inventory_2', 'text-xl text-primary')}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : ''}
 <section class="mb-12 scroll-mt-20" id="reviews"><div class="bg-surface-canvas rounded-xl p-5 lg:p-6 border border-surface-border shadow-sm">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 ${reviews.length ? 'pb-6 border-b border-surface-border' : ''}">
 <div class="flex items-center gap-4"><div class="text-center"><div class="text-4xl font-extrabold text-price-primary" data-rv-avg>${p.rating.toFixed(1)}</div><div class="flex items-center text-tertiary-container mt-1 justify-center" data-rv-stars="text-lg">${stars(p.rating, 'text-lg fill')}</div><div class="text-[12px] text-outline mt-1 font-medium" data-rv-count="plain">${p.reviews} Customer Reviews</div></div>${ratingBars}</div>
