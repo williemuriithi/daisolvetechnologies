@@ -424,7 +424,7 @@ function renderProductPage() {
   const stars = (r, c) => Array.from({length: 5}, (_, i) => ic(r >= i + 0.75 ? 'star' : r >= i + 0.25 ? 'star_half' : 'star_outline', c, true)).join('');
 
   /* data with graceful fallbacks (details in catalog.js override these) */
-  const gal = (D.images && D.images.length) ? [p.img].concat(D.images).map((src, i) => ({src: esc(src), label: 'Photo ' + (i + 1)}))
+  const gal = (D.images && D.images.length) ? [p.img].concat(D.images).map((src, i) => ({src: esc(src), label: (i && (D.captions || [])[i - 1]) || 'Photo ' + (i + 1)}))
     : (D.gallery && D.gallery.length) ? D.gallery : [{src: p.img, label: 'Front'}];
   const hero = D.hero || gal[0].src;
   if (window.daiSEO) {
@@ -448,21 +448,53 @@ function renderProductPage() {
       }]
     });
   }
-  const highlights = D.highlights || [
+  /* values looked up in the saved specifications; anything not saved is simply left out */
+  const spec = (group, name) => {
+    for (const g of D.specs || []) { if (!group.test(g.title)) continue; const hit = g.items.find(i => name.test(i[0])); if (hit) return hit[1]; }
+    return '';
+  };
+  const groupCard = (match, icon, title) => {
+    const g = (D.specs || []).find(x => match.test(x.title));
+    return g && {icon, title, text: g.items.slice(0, 3).map(i => i[0] + ': ' + i[1]).join('. ') + '.', footer: g.items[0][1]};
+  };
+  const fromSpecs = [groupCard(/camera/i, 'photo_camera', 'Camera'), groupCard(/perform|processor/i, 'memory', 'Performance'), groupCard(/display|screen/i, 'screenshot', 'Display')].filter(Boolean);
+  const highlights = D.highlights && D.highlights.length ? D.highlights : fromSpecs.length ? fromSpecs : [
     {icon: 'memory', title: 'Memory & Storage', text: `${memShort} for apps, photos and everyday use.`, footer: memShort},
-    {icon: 'cell_tower', title: `${net} Connectivity`, text: p.net === '5g' ? 'Ready for 5G where network coverage is available, and fully backward compatible with 4G.' : 'Fast 4G connectivity for streaming, calls and everyday browsing.', footer: (p.chips || [])[1] || (p.chips || [])[0] || net},
-    {icon: 'verified', title: 'Genuine & Warrantied', text: 'Brand new and factory sealed, backed by the manufacturer warranty. Collect at our Nairobi CBD shop or get it delivered.', footer: hasWarranty ? p.corner : 'Manufacturer warranty'}
+    {icon: 'cell_tower', title: `${net} Connectivity`, text: p.net === '5g' ? 'Ready for 5G where network coverage is available.' : 'Fast 4G connectivity for streaming, calls and browsing.', footer: net},
+    {icon: 'verified', title: 'Genuine & Warrantied', text: 'Brand new and factory sealed. Collect at our Nairobi CBD shop or get it delivered.', footer: warranty}
   ];
-  const quick = D.quick || [
+  const fromQuick = [
+    {icon: 'smartphone', title: spec(/display|screen/i, /size/i), sub: spec(/display|screen/i, /type|refresh/i)},
+    {icon: 'battery_charging_full', title: spec(/battery/i, /capacity|playback/i), sub: spec(/battery/i, /fast|wired|charging/i)},
+    {icon: 'memory', title: spec(/perform|processor/i, /processor|chip/i), sub: spec(/perform|processor/i, /operating|^os/i)}
+  ].filter(q => q.title);
+  const quick = D.quick || (fromQuick.length ? fromQuick : [
     {icon: 'memory', title: memShort, sub: 'Memory & storage'},
     {icon: 'cell_tower', title: `${net} Network`, sub: p.net === '5g' ? '5G ready, 4G compatible' : '4G LTE'},
-    {icon: 'star', title: `${p.rating.toFixed(1)} / 5 Rating`, sub: `${p.reviews} customer reviews`}
-  ];
+    {icon: 'verified', title: 'Brand new', sub: 'Factory sealed'}
+  ]);
+  const join = (...v) => v.filter(Boolean).join(', ');
+  const summary = D.specs && D.specs.length ? [
+    ['Display', join(spec(/display|screen/i, /size/i), spec(/display|screen/i, /type/i), spec(/display|screen/i, /refresh/i))],
+    ['Storage', spec(/./, /^storage/i) || stor],
+    ['RAM', p.ram ? p.ram + 'GB' : spec(/./, /^ram$/i)],
+    ['Processor', spec(/./, /processor|chipset/i)],
+    ['Battery', join(spec(/battery/i, /capacity/i) || spec(/battery/i, /playback/i), spec(/battery/i, /fast|wired/i), spec(/battery/i, /wireless/i))],
+    ['Camera', join(spec(/camera/i, /main|primary/i), spec(/camera/i, /ultra/i), spec(/camera/i, /tele/i))],
+    ['Selfie', spec(/camera/i, /front|selfie/i)],
+    ['OS', spec(/./, /operating|^os$/i)],
+    ['Connectivity', join(spec(/./, /^sim/i), spec(/connect/i, /network/i), spec(/connect/i, /wi-?fi/i))],
+    ['Resistance', spec(/./, /resist/i)],
+    ['Colors', (D.colors || []).map(c => c.name).join(', ')],
+    ['Weight', spec(/./, /weight/i)],
+    ['Highlights', (D.features || []).slice(0, 4).join(', ')],
+    ['Warranty', warranty]
+  ].filter(x => x[1]) : (D.features || []).map(f => ['Feature', f]);
   const PURCHASE = {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA Pochi or cash']]};
   const general = {title: 'General Information', icon: 'info', items: [['Brand', p.brand], ['Model', D.model || p.name], ['Condition', D.condition || 'Brand new, factory sealed'], ['Warranty', warranty]].concat(released ? [['Release date', released]] : [])};
   const specGroups = D.specs && D.specs.length ? (D.specs.some(g => g.title === general.title) ? [] : [general]).concat(D.specs, [PURCHASE]) : [
     general,
-    {title: 'Memory & Network', icon: 'memory', items: [['RAM', p.ram ? p.ram + 'GB' : '-'], ['Storage', stor || '-'], ['Network', net], ['Customer Rating', `${p.rating.toFixed(1)} / 5 (${p.reviews} reviews)`]]},
+    {title: 'Memory & Network', icon: 'memory', items: [['RAM', p.ram ? p.ram + 'GB' : '-'], ['Storage', stor || '-'], ['Network', net]]},
     ...((p.chips || []).length ? [{title: 'Key Highlights', icon: 'bolt', items: p.chips.map(c => ['Highlight', c])}] : []),
     {title: 'Purchase & Delivery', icon: 'local_shipping', items: [['Pickup', 'Jamia Shopping Mall, Nairobi CBD'], ['Delivery', 'Same-day in Nairobi · countrywide dispatch'], ['Payment', 'M-PESA Pochi or cash']]}
   ];
@@ -472,7 +504,6 @@ function renderProductPage() {
     ['How can I pay?', 'We accept M-PESA Pochi la Biashara (+254 790 835039) and cash (at shop collection or Nairobi delivery). You can also order through WhatsApp and we will guide you.'],
     ['Can I collect the phone from your shop?', 'Yes. You can collect it at Jamia Shopping Mall, Nairobi CBD. Message us on WhatsApp first so we can confirm the phone is ready for you.']
   ]);
-  const reviews = D.reviews || [];
   const fam = x => (x.cat || '').split(' ')[0];
   const baseName = x => x.name.replace(/\s*\(.*?\)\s*/g, ' ').trim();
   const related = products.filter(x => x.id !== p.id).sort((a, b) =>
@@ -491,12 +522,11 @@ function renderProductPage() {
       : `<a class="p-2.5 rounded-lg border border-surface-border text-left hover:border-primary/50 bg-surface-canvas transition-colors block" href="${PRODUCT_PAGE}/${encodeURIComponent(v.id)}">${inner}</a>`;
   };
   const trust = [
-    ['verified_user', 'text-primary', 'Warranty', hasWarranty ? p.corner + '. Covered by the manufacturer with local repair support through certified service centres.' : 'Covered by the manufacturer warranty (1–2 years depending on brand) with local repair support.'],
+    ['verified_user', 'text-primary', 'Warranty', D.warranty ? D.warranty : hasWarranty ? p.corner + '. Covered by the manufacturer with local repair support through certified service centres.' : 'Covered by the manufacturer warranty (1–2 years depending on brand) with local repair support.'],
     ['security', 'text-mpesa-green', 'Payment Assurance', 'M-PESA Pochi (+254 790 835039) or cash.'],
     ['local_shipping', 'text-primary', 'Express Delivery', 'About 3 hours in Nairobi once your order is confirmed; countrywide parcels dispatched safely.'],
     ['sync', 'text-primary', 'Genuine Guarantee', 'Brand new and factory sealed, collected or delivered exactly as it left the box.']
   ];
-  const ratingBars = D.breakdown ? `<div class="space-y-1.5 min-w-[180px]">${[5, 4, 3, 2, 1].map(n => `<div class="flex items-center gap-2 text-[12px]"><span class="w-7 text-outline">${n} ★</span><div class="flex-1 bg-surface-container rounded-full h-2 overflow-hidden"><div class="bg-primary h-full rounded-full" style="width: ${D.breakdown[n] || 0}%"></div></div><span class="w-7 text-right font-medium text-price-primary">${D.breakdown[n] || 0}%</span></div>`).join('')}</div>` : '';
   const relCard = x => { const dd = pct(x); return `<div class="bg-surface-canvas rounded-xl border border-surface-border p-3 flex flex-col justify-between hover:shadow-md transition-shadow"><div><a class="block aspect-square bg-white rounded-lg p-2 relative flex items-center justify-center border border-surface-border/40" href="${PRODUCT_PAGE}/${encodeURIComponent(x.id)}"><span class="absolute top-2 left-2 ${dd ? 'bg-tertiary-container' : 'bg-mpesa-green'} text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${dd ? 'Sale' : 'Genuine'}</span><img alt="${esc(x.name)}" class="w-full h-full object-contain" loading="lazy" src="${x.img}"/></a><a href="${PRODUCT_PAGE}/${encodeURIComponent(x.id)}"><h3 class="text-body-md font-bold text-price-primary mt-2 line-clamp-2">${esc(x.name)}</h3></a><div class="flex items-center text-tertiary-container text-xs mt-1">${ic('star', 'text-xs', true)}<span class="ml-1 font-semibold text-price-primary">${x.rating.toFixed(1)}</span></div></div><div class="mt-3"><div class="text-body-md md:text-headline-sm font-bold text-price-primary">${kes(x.price)}</div><button class="w-full mt-2 bg-surface-subtle hover:bg-primary hover:text-white text-primary text-body-sm font-bold py-1.5 rounded border border-surface-border transition-colors" data-rel-add="${esc(x.id)}" type="button">Add to Cart</button></div></div>`; };
 
   root.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-4 pb-safe-space">
@@ -516,10 +546,13 @@ ${[['verified', 'text-primary', '100% Genuine'], ['electric_bolt', 'text-primary
 <div class="lg:col-span-6 bg-surface-canvas rounded-xl p-5 lg:p-6 border border-surface-border shadow-sm">
 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle text-primary border border-surface-border mb-2.5">${ic('verified', 'text-sm')}<span class="text-label-sm font-label-sm">Genuine ${esc(p.brand)} · Brand Sealed</span></div>
 <h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg text-price-primary">${esc(p.name)}</h1>
-<div class="flex items-center gap-2 mt-2 pb-3 border-b border-surface-border"><div class="flex items-center text-tertiary-container" data-rv-stars="text-base">${stars(p.rating, 'text-base fill')}</div><span class="font-bold text-body-md text-price-primary" data-rv-avg>${p.rating.toFixed(1)}</span><span class="text-outline">·</span><a class="text-primary hover:underline text-body-sm font-body-sm" data-rv-count="paren" href="#reviews">(${p.reviews} Customer Reviews)</a></div>
-${D.shortDesc ? `<p class="mt-3 text-body-md text-on-surface-variant">${esc(D.shortDesc)}</p>` : ''}
+<div class="flex items-center gap-2 mt-2 pb-3 border-b border-surface-border"><div class="flex items-center text-tertiary-container" data-rv-stars="text-base">${stars(0, 'text-base')}</div><a class="text-primary hover:underline text-body-sm font-body-sm" data-rv-count="paren" href="#reviews">(No reviews yet)</a><span class="hidden" data-rv-avg></span></div>
+<div class="mt-3 space-y-2.5">${D.shortDesc ? `<p class="text-body-sm text-on-surface-variant leading-relaxed">${esc(D.shortDesc)}</p>` : ''}
+${D.tags && D.tags.length ? `<div class="flex flex-wrap items-center gap-1.5">${D.tags.map(t => `<a class="text-[11px] font-semibold text-primary bg-surface-subtle hover:bg-surface-container px-2.5 py-1 rounded-full border border-surface-border transition-colors" href="/shop?q=${encodeURIComponent(t)}">#${esc(t.replace(/\s+/g, ''))}</a>`).join('')}</div>` : ''}
+${released || D.model ? `<div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-outline bg-surface-subtle px-2.5 py-1 rounded-md border border-surface-border/60">${ic('calendar_today', 'text-xs text-primary')}<span>${[released ? 'Released: ' + released : '', D.model ? 'Model: ' + esc(D.model) : ''].filter(Boolean).join(' • ')}</span></div>` : ''}</div>
 <div class="mt-4 flex items-baseline gap-3 flex-wrap"><span class="text-headline-xl-mobile md:text-headline-xl font-headline-xl text-price-primary">${kes(p.price)}</span>${p.old > p.price ? `<span class="text-price-strikethrough line-through text-body-lg font-body-lg">${kes(p.old)}</span><span class="bg-tertiary-fixed text-on-tertiary-fixed font-bold text-label-sm font-label-sm px-2.5 py-1 rounded-md">Save ${kes(saved)}</span>` : ''}</div>
-<div class="mt-3 p-3 bg-surface-subtle border border-surface-border rounded-lg flex items-start gap-2.5">${ic('inventory', 'text-success mt-0.5')}<div><div class="text-body-sm font-bold text-price-primary">${esc(p.sub || 'Available at Jamia Shopping Mall')}</div><div class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">${ic('schedule', 'text-sm text-tertiary-container')}<span>Order today for <strong>Same-Day Express Delivery</strong> in Nairobi</span></div></div></div>
+<div class="mt-3 p-3 bg-surface-subtle border border-surface-border rounded-lg flex items-start gap-2.5">${ic('inventory', p.stock === 0 ? 'text-danger mt-0.5' : 'text-success mt-0.5')}<div><div class="text-body-sm font-bold text-price-primary">${p.stock > 0 ? `In Stock (${p.stock} ${p.stock === 1 ? 'unit' : 'units'} available)` : p.stock === 0 ? 'Out of stock. Message us to ask when it is back.' : esc(p.sub || 'Available at Jamia Shopping Mall')}</div><div class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">${ic('schedule', 'text-sm text-tertiary-container')}<span>${p.stock === 0 ? 'You can still order through WhatsApp' : 'Order today for <strong>Same-Day Express Delivery</strong> in Nairobi'}</span></div></div></div>
+${summary.length ? `<div class="mt-4 p-3.5 bg-surface-subtle/60 border border-surface-border rounded-lg"><ul class="space-y-1.5 text-body-sm text-on-surface-variant">${summary.map(x => `<li><strong class="font-semibold text-price-primary">${esc(x[0])}:</strong> ${esc(x[1])}</li>`).join('')}</ul></div>` : ''}
 <div class="mt-5"><div class="flex justify-between items-center mb-2"><span class="text-label-md font-label-md text-price-primary">Select Storage &amp; RAM:</span><span class="text-body-sm text-primary font-medium">Selected: ${stor}</span></div><div class="grid grid-cols-3 gap-2">${variants.slice(0, 3).map(variantBtn).join('')}</div></div>
 ${D.colors && D.colors.length ? `<div class="mt-5"><div class="flex justify-between items-center mb-2"><span class="text-label-md font-label-md text-price-primary">Select Colour:</span><span class="text-body-sm text-price-primary font-semibold" id="pdColorName">${esc(D.colors[0].name)}</span></div><div class="flex items-center gap-3" id="pdColors">${D.colors.map((c, i) => `<button class="${i ? 'hover:ring-2 hover:ring-primary/40' : 'ring-2 ring-primary ring-offset-2'} w-9 h-9 rounded-full flex items-center justify-center transition-all" data-pd-color="${esc(c.name)}" style="background:${esc(c.hex)}" title="${esc(c.name)}" type="button">${i ? '' : ic('check', 'text-white text-base')}</button>`).join('')}</div></div>` : ''}
 <div class="mt-6 flex flex-col gap-3">
@@ -528,24 +561,28 @@ ${D.colors && D.colors.length ? `<div class="mt-5"><div class="flex justify-betw
 <button class="flex-1 bg-primary hover:bg-primary-container text-on-primary font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-150 active:scale-95" data-pd-add type="button">${ic('shopping_bag', 'text-xl')}<span>Add to Cart</span></button>
 <button aria-label="Save to wishlist" class="w-11 h-11 rounded-lg border border-surface-border text-on-surface-variant hover:text-primary hover:bg-surface-subtle flex items-center justify-center active:scale-95 transition-colors" id="pdWish" type="button">${ic('favorite', 'text-xl')}</button>
 </div>
-<button class="w-full bg-mpesa-green hover:opacity-95 text-white font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-150 active:scale-95" data-pd-buy type="button">${ic('payments', 'text-xl')}<span>Buy Now (M-PESA or Cash)</span></button>
+<button class="w-full bg-mpesa-green hover:opacity-95 text-white font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all duration-150 active:scale-95" data-pd-buy type="button">${ic('payments', 'text-xl')}<span>Buy Now with M-PESA or Cash</span></button>
 <a class="w-full border border-surface-border hover:bg-surface-subtle text-price-primary font-bold text-body-md h-11 rounded-lg flex items-center justify-center gap-2 transition-all duration-150 active:scale-95" href="${waLink(waMsg)}" rel="noopener" target="_blank">${ic('chat', 'text-mpesa-green text-xl fill', true)}<span>Order via WhatsApp (Talk to an Agent)</span></a>
 </div>
 <div class="mt-6 pt-4 border-t border-surface-border space-y-2.5">${trust.map(t => `<div class="flex items-start gap-2.5 text-body-sm font-body-sm">${ic(t[0], t[1] + ' text-lg')}<span class="text-on-surface"><strong>${t[2]}:</strong> ${esc(t[3])}</span></div>`).join('')}</div>
 </div></section>
-<section class="mb-12"><div class="mb-4"><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">Product Overview</h2><p class="text-body-md text-on-surface-variant mt-1">${esc(D.tagline || `${p.name} from ${p.brand}. Brand new, factory sealed and backed by the manufacturer warranty.`)}</p>${(D.longDesc ? D.longDesc.split(/\n\s*\n/) : D.description || []).map(t => `<p class="text-body-md text-on-surface-variant mt-3 whitespace-pre-line">${esc(t)}</p>`).join('')}
-${D.features && D.features.length ? `<h3 class="mt-5 text-headline-sm font-headline-sm text-price-primary">Key features</h3><ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">${D.features.map(f => `<li class="flex items-start gap-2 text-body-md text-on-surface-variant">${ic('check_circle', 'text-lg text-mpesa-green')}<span>${esc(f)}</span></li>`).join('')}</ul>` : ''}
-${D.tags && D.tags.length ? `<div class="mt-4 flex flex-wrap gap-2">${D.tags.map(t => `<span class="px-3 py-1 rounded-full bg-surface-subtle border border-surface-border text-body-sm font-semibold text-primary">${esc(t)}</span>`).join('')}</div>` : ''}</div>
+<section class="mb-12"><div class="mb-4"><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">Product Overview</h2><p class="text-body-md text-on-surface-variant mt-1">${esc(D.tagline || `${p.name} from ${p.brand}. Brand new, factory sealed and backed by the manufacturer warranty.`)}</p></div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${highlights.map(h => `<div class="bg-surface-canvas p-5 rounded-xl border border-surface-border shadow-sm flex flex-col justify-between"><div><div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-3">${ic(h.icon, 'text-2xl')}</div><h3 class="text-headline-sm font-headline-sm text-price-primary">${esc(h.title)}</h3><p class="text-body-sm text-on-surface-variant mt-2 leading-relaxed">${esc(h.text)}</p></div><div class="mt-4 pt-3 border-t border-surface-border text-label-sm font-label-sm text-primary flex items-center gap-1"><span>${esc(h.footer)}</span>${ic('arrow_forward', 'text-sm')}</div></div>`).join('')}</div>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">${quick.map(q => `<div class="bg-surface-subtle p-3.5 rounded-lg border border-surface-border flex items-center gap-3">${ic(q.icon, 'text-primary text-2xl')}<div><div class="text-body-sm font-bold text-price-primary">${esc(q.title)}</div><div class="text-[12px] text-outline">${esc(q.sub)}</div></div></div>`).join('')}</div></section>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">${quick.map(q => `<div class="bg-surface-subtle p-3.5 rounded-lg border border-surface-border flex items-center gap-3">${ic(q.icon, 'text-primary text-2xl')}<div><div class="text-body-sm font-bold text-price-primary">${esc(q.title)}</div><div class="text-[12px] text-outline">${esc(q.sub)}</div></div></div>`).join('')}</div>
+${(() => {
+  const paras = D.longDesc ? D.longDesc.split(/\n\s*\n/) : D.description || [];
+  if (!paras.length) return '';
+  const figure = i => { const src = (D.images || [])[i]; if (!src) return ''; const cap = (D.captions || [])[i] || ''; return `<figure class="my-6 rounded-xl overflow-hidden border border-surface-border bg-surface-subtle"><img alt="${esc(cap || p.name)}" class="w-full max-h-[480px] object-contain" loading="lazy" src="${esc(src)}"/>${cap ? `<figcaption class="px-4 py-2.5 text-body-sm text-on-surface-variant text-center border-t border-surface-border/60">${esc(cap)}</figcaption>` : ''}</figure>`; };
+  const first = Math.min(1, paras.length - 1), second = Math.min(3, paras.length - 1);
+  return `<div class="mt-4 bg-surface-canvas p-5 rounded-xl border border-surface-border shadow-sm"><h3 class="text-headline-sm font-headline-sm text-price-primary mb-4">Detailed Overview</h3><div class="space-y-4 text-body-md text-on-surface-variant leading-relaxed">${paras.map((t, i) => `<p class="whitespace-pre-line">${esc(t)}</p>` + (i === first ? figure(0) : '') + (i === second && second !== first ? figure(1) : '')).join('')}</div></div>`;
+})()}</section>
+${D.box && D.box.length ? `<section class="mb-12"><div class="mb-4"><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">What's in the Box</h2><p class="text-body-sm text-on-surface-variant">Package contents included with your purchase</p></div><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">${D.box.map(x => { const [name, note] = x.split('|').map(v => v.trim()); const icon = /cable|usb/i.test(name) ? 'cable' : /sim|pin|eject/i.test(name) ? 'sim_card' : /pen|stylus/i.test(name) ? 'edit' : /adapter|charger|power/i.test(name) ? 'power' : /ear|head|bud/i.test(name) ? 'headphones' : /case|cover/i.test(name) ? 'phone_android' : /warrant|card|manual|guide|document/i.test(name) ? 'description' : /phone|galaxy|pro|max|ultra/i.test(name) ? 'smartphone' : 'inventory_2'; return `<div class="bg-surface-canvas p-4 rounded-xl border border-surface-border shadow-sm flex flex-col items-center text-center gap-2"><div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">${ic(icon, 'text-2xl')}</div><div class="text-body-sm font-bold text-price-primary">${esc(name)}</div>${note ? `<div class="text-[11px] text-outline">${esc(note)}</div>` : ''}</div>`; }).join('')}</div></section>` : ''}
 <section class="mb-12"><div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">Technical Specifications</h2><p class="text-body-sm text-on-surface-variant">Verified details for ${esc(p.name)}</p></div><span class="text-label-sm font-label-sm text-primary bg-surface-subtle px-3 py-1 rounded-full border border-surface-border self-start">${esc(D.model || p.name)}</span></div>
 <div class="bg-surface-canvas rounded-xl border border-surface-border shadow-sm overflow-hidden divide-y divide-surface-border">${specGroups.map(g => `<div class="p-4 sm:p-5"><h3 class="text-headline-sm font-headline-sm text-price-primary flex items-center gap-2 mb-3">${ic(g.icon, 'text-primary')}${esc(g.title)}</h3><dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-body-sm">${g.items.map(it => `<div class="bg-surface-subtle p-2.5 rounded border border-surface-border/60"><dt class="text-outline text-[11px] font-bold uppercase">${esc(it[0])}</dt><dd class="text-price-primary font-semibold mt-0.5">${esc(it[1])}</dd></div>`).join('')}</dl></div>`).join('')}</div></section>
-${D.box && D.box.length ? `<section class="mb-12"><h2 class="mb-4 text-headline-md md:text-headline-lg font-headline-md text-price-primary">What's in the Box</h2><ul class="bg-surface-canvas rounded-xl border border-surface-border shadow-sm p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${D.box.map(x => `<li class="flex items-center gap-2 text-body-md text-price-primary">${ic('inventory_2', 'text-xl text-primary')}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : ''}
 <section class="mb-12 scroll-mt-20" id="reviews"><div class="bg-surface-canvas rounded-xl p-5 lg:p-6 border border-surface-border shadow-sm">
-<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 ${reviews.length ? 'pb-6 border-b border-surface-border' : ''}">
-<div class="flex items-center gap-4"><div class="text-center"><div class="text-4xl font-extrabold text-price-primary" data-rv-avg>${p.rating.toFixed(1)}</div><div class="flex items-center text-tertiary-container mt-1 justify-center" data-rv-stars="text-lg">${stars(p.rating, 'text-lg fill')}</div><div class="text-[12px] text-outline mt-1 font-medium" data-rv-count="plain">${p.reviews} Customer Reviews</div></div>${ratingBars}</div>
-<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"><button class="bg-surface-subtle hover:bg-surface-container text-primary font-bold text-body-sm px-4 py-2 rounded-lg border border-surface-border active:scale-95 transition-all text-center" data-write-review type="button">Write a Review</button></div></div>
-${reviews.length ? `<div class="divide-y divide-surface-border mt-4">${reviews.map(r => `<div class="py-4"><div class="flex justify-between items-start"><div><div class="flex items-center gap-2"><span class="font-bold text-body-md text-price-primary">${esc(r.name)}</span><span class="inline-flex items-center gap-1 text-[11px] font-bold text-mpesa-green bg-mpesa-green/10 px-2 py-0.5 rounded">${ic('check_circle', 'text-xs')}Verified Buyer (${esc(r.city)})</span></div><div class="flex items-center text-tertiary-container mt-1">${stars(r.rating || 5, 'text-sm fill')}</div></div><span class="text-outline text-body-sm">${esc(r.when)}</span></div><p class="text-body-md text-on-surface mt-2 leading-relaxed">"${esc(r.text)}"</p></div>`).join('')}</div>` : ''}
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div class="flex items-center gap-4"><div class="text-center"><div class="text-4xl font-extrabold text-price-primary" data-rv-avg>–</div><div class="flex items-center text-tertiary-container mt-1 justify-center" data-rv-stars="text-lg">${stars(0, 'text-lg')}</div><div class="text-[12px] text-outline mt-1 font-medium" data-rv-count="plain">No reviews yet</div></div><div class="space-y-1.5 min-w-[180px] hidden" id="pdBars"></div></div>
+<button class="bg-surface-subtle hover:bg-surface-container text-primary font-bold text-body-sm px-4 py-2 rounded-lg border border-surface-border active:scale-95 transition-all text-center" data-write-review type="button">Write a Review</button></div>
 <div id="dbReviews"></div>
 </div></section>
 <section class="mb-12"><div class="mb-4"><h2 class="text-headline-md md:text-headline-lg font-headline-md text-price-primary">Frequently Asked Questions</h2><p class="text-body-sm text-on-surface-variant">Questions about buying this phone in Kenya? Here are the answers.</p></div>
@@ -860,26 +897,35 @@ ${afterAuth ? '<p class="mt-3 text-body-sm text-primary text-center font-bold">S
 /* ---------- Customer reviews (stored in the database) ---------- */
 const starRow = (n, c = 'text-sm') => Array.from({length: 5}, (_, i) => `<span class="material-symbols-outlined ${c} text-tertiary-container" style="font-variation-settings:'FILL' ${i < n ? 1 : 0};">star</span>`).join('');
 const niceDate = d => { try { return new Date(d).toLocaleDateString('en-KE', {day: 'numeric', month: 'short', year: 'numeric'}); } catch (e) { return ''; } };
-/* Header numbers = the product's stored rating/count plus the real reviews customers posted on this page */
-function updateReviewStats(p, rows) {
-  if (p._baseN == null) { p._baseN = p.reviews || 0; p._baseR = p.rating || 0; }
-  const n = p._baseN + rows.length;
-  const avg = n ? (p._baseR * p._baseN + rows.reduce((t, r) => t + r.rating, 0)) / n : 0;
-  const starIcons = (r, c) => Array.from({length: 5}, (_, i) => `<span class="material-symbols-outlined ${c} text-tertiary-container" style="font-variation-settings:'FILL' 1;">${r >= i + 0.75 ? 'star' : r >= i + 0.25 ? 'star_half' : 'star_outline'}</span>`).join('');
+/* Rating, star bars and list all come from the reviews customers actually posted */
+function updateReviewStats(rows) {
+  const n = rows.length, avg = n ? rows.reduce((t, r) => t + r.rating, 0) / n : 0;
+  const starIcons = c => Array.from({length: 5}, (_, i) => `<span class="material-symbols-outlined ${c} text-tertiary-container" style="font-variation-settings:'FILL' 1;">${avg >= i + 0.75 ? 'star' : avg >= i + 0.25 ? 'star_half' : 'star_outline'}</span>`).join('');
   const word = n === 1 ? 'Customer Review' : 'Customer Reviews';
-  $$('[data-rv-avg]').forEach(el => { el.textContent = avg.toFixed(1); });
-  $$('[data-rv-stars]').forEach(el => { el.innerHTML = starIcons(avg, el.dataset.rvStars); });
-  $$('[data-rv-count]').forEach(el => { el.textContent = el.dataset.rvCount === 'paren' ? `(${n} ${word})` : `${n} ${word}`; });
+  $$('[data-rv-avg]').forEach(el => { el.textContent = n ? avg.toFixed(1) : '–'; if (n) el.classList.remove('hidden'); });
+  $$('[data-rv-stars]').forEach(el => { el.innerHTML = starIcons(el.dataset.rvStars); });
+  $$('[data-rv-count]').forEach(el => { const t = n ? `${n} ${word}` : 'No reviews yet'; el.textContent = el.dataset.rvCount === 'paren' ? `(${t})` : t; });
+  const bars = $('#pdBars'); if (!bars) return;
+  bars.classList.toggle('hidden', !n);
+  bars.innerHTML = [5, 4, 3, 2, 1].map(k => { const share = n ? Math.round(rows.filter(r => r.rating === k).length / n * 100) : 0; return `<div class="flex items-center gap-2 text-[12px]"><span class="w-7 text-outline">${k} ★</span><div class="flex-1 bg-surface-container rounded-full h-2 overflow-hidden"><div class="bg-primary h-full rounded-full" style="width:${share}%"></div></div><span class="w-8 text-right font-medium text-price-primary">${share}%</span></div>`; }).join('');
 }
 async function loadDbReviews(pid) {
   const box = $('#dbReviews'); if (!box) return;
   try {
-    const rows = await sbFetch('/rest/v1/reviews?select=author_name,rating,body,created_at&order=created_at.desc&limit=100&product_id=eq.' + encodeURIComponent(pid), {method: 'GET'});
-    if (currentProduct && currentProduct.id === pid) updateReviewStats(currentProduct, rows || []);
-    if (!rows || !rows.length) { box.innerHTML = ''; return; }
-    const avg = rows.reduce((t, r) => t + r.rating, 0) / rows.length;
-    box.innerHTML = `<div class="mt-4 pt-4 border-t border-surface-border"><h3 class="text-label-md font-bold text-price-primary">Reviews from our customers <span class="text-secondary font-normal">(${rows.length} · ${avg.toFixed(1)} average)</span></h3>
-<div class="divide-y divide-surface-border">${rows.map(r => `<div class="py-4"><div class="flex justify-between items-start gap-3"><div><span class="font-bold text-body-md text-price-primary">${esc(r.author_name)}</span><div class="flex items-center mt-1">${starRow(r.rating)}</div></div><span class="text-outline text-body-sm whitespace-nowrap">${esc(niceDate(r.created_at))}</span></div><p class="text-body-md text-on-surface mt-2 leading-relaxed whitespace-pre-line">${esc(r.body)}</p></div>`).join('')}</div></div>`;
+    const rows = await sbFetch('/rest/v1/reviews?select=author_name,rating,body,created_at&order=created_at.desc&limit=100&product_id=eq.' + encodeURIComponent(pid), {method: 'GET'}) || [];
+    if (!currentProduct || currentProduct.id !== pid) return;
+    updateReviewStats(rows);
+    if (!rows.length) { box.innerHTML = ''; return; }
+    let shown = 3, order = 'new';
+    const draw = () => {
+      const list = rows.slice().sort((a, b) => order === 'top' ? b.rating - a.rating : 0);
+      box.innerHTML = `<div class="mt-6 pt-3 border-t border-surface-border"><label class="flex items-center justify-end gap-2 text-body-sm text-outline">Sort:<select class="text-body-sm bg-surface-subtle border border-surface-border rounded-lg py-1.5 pl-3 pr-8" data-rv-sort><option value="new">Most Recent</option><option value="top" ${order === 'top' ? 'selected' : ''}>Highest Rated</option></select></label>
+<div class="divide-y divide-surface-border">${list.slice(0, shown).map(r => `<div class="py-4"><div class="flex justify-between items-start gap-3"><div><span class="font-bold text-body-md text-price-primary">${esc(r.author_name)}</span><div class="flex items-center mt-1">${starRow(r.rating)}</div></div><span class="text-outline text-body-sm whitespace-nowrap">${esc(niceDate(r.created_at))}</span></div><p class="text-body-md text-on-surface mt-2 leading-relaxed whitespace-pre-line">${esc(r.body)}</p></div>`).join('')}</div>
+${list.length > shown ? `<div class="text-center"><button class="text-body-sm font-bold text-primary hover:underline" data-rv-more type="button">Load More Reviews (${list.length - shown} remaining)</button></div>` : ''}</div>`;
+      const sort = box.querySelector('[data-rv-sort]'); sort.onchange = () => { order = sort.value; draw(); };
+      const more = box.querySelector('[data-rv-more]'); if (more) more.onclick = () => { shown += 5; draw(); };
+    };
+    draw();
   } catch (e) { /* reviews are optional: leave the page as is */ }
 }
 function startReview(p) {

@@ -48,6 +48,7 @@ window.DaiDetails = (function () {
         '<summary class="cursor-pointer select-none px-3 py-2.5 text-sm font-semibold text-price-primary">Product details (descriptions, photos, specs and more)</summary>' +
         '<div class="p-3 border-t border-surface-border space-y-3 text-left">' +
         '<p class="text-xs text-secondary">All optional. Empty fields are not shown on the product page.</p>' +
+        field('Overview headline', 'tagline', d.tagline, 0, 'One line shown under Product Overview') +
         field('Short description', 'shortDesc', d.shortDesc, 2, 'One or two sentences shown under the product name') +
         field('Long description', 'longDesc', long, 6, 'Full description. Leave a blank line between paragraphs.') +
         field('Key features (one per line)', 'features', (d.features || []).join('\n'), 4, '120Hz AMOLED display') +
@@ -55,7 +56,9 @@ window.DaiDetails = (function () {
         '<div><label class="' + L + '">More photos (the main image is set separately)</label><div data-thumbs class="flex flex-wrap gap-2 mb-2"></div>' +
         '<input data-files type="file" accept="image/*" multiple class="' + I + '"/>' +
         '<textarea data-urls rows="2" class="' + I + ' mt-2" placeholder="Or paste image links starting with https://, one per line"></textarea></div>' +
-        field("What's in the box (one per line)", 'box', (d.box || []).join('\n'), 4, 'Phone\nUSB-C cable\nSIM ejector pin') +
+        field('Photo captions (one per line, same order as the extra photos)', 'captions', (d.captions || []).join('\n'), 2, 'Front and back view') +
+        field('Highlight cards (one per line: Title | Text | Footer line)', 'highlights', (d.highlights || []).map(function (h) { return [h.title, h.text, h.footer].join(' | '); }).join('\n'), 3, 'Pro camera | Sharp photos day and night | 48MP main camera') +
+        field("What's in the box (one per line, optional note after |)", 'box', (d.box || []).join('\n'), 4, 'Phone\nUSB-C cable\nSIM ejector pin') +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
         field('Release date', 'released', d.released, 0, '', 'date') +
         field('Model number', 'model', d.model, 0, 'e.g. SM-A556E') +
@@ -101,9 +104,14 @@ window.DaiDetails = (function () {
       var out = JSON.parse(JSON.stringify(d));
       delete out.description;
       var set = function (k, val) { if (Array.isArray(val) ? val.length : val) out[k] = val; else delete out[k]; };
-      ['shortDesc', 'longDesc', 'released', 'model', 'warranty', 'condition'].forEach(function (k) { set(k, v(k)); });
+      ['tagline', 'shortDesc', 'longDesc', 'released', 'model', 'warranty', 'condition'].forEach(function (k) { set(k, v(k)); });
       set('features', lines(v('features')));
       set('box', lines(v('box')));
+      set('captions', v('captions') ? v('captions').split('\n').map(function (x) { return x.trim(); }) : []);
+      set('highlights', lines(v('highlights')).map(function (l, i) {
+        var x = l.split('|').map(function (y) { return y.trim(); }), old = (d.highlights || [])[i];
+        return {icon: old && old.icon || ['star', 'photo_camera', 'memory'][i % 3], title: x[0], text: x[1] || '', footer: x[2] || ''};
+      }));
       set('tags', v('tags').split(',').map(function (x) { return x.trim(); }).filter(Boolean));
       set('images', images.concat(urls, uploaded));
       set('colors', lines(v('colors')).map(function (l) {

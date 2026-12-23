@@ -34,12 +34,6 @@
         {title: 'Battery & Charging', icon: 'battery_charging_90', items: [['Battery Capacity', '5,000 mAh Non-removable Li-ion'], ['Wired Charging Speed', '45W Wired (65% in 30 mins)'], ['Wireless Charging', '15W Qi/PMA Wireless Charging'], ['Reverse PowerShare', '4.5W Reverse Wireless Charging']]},
         {title: 'Connectivity & Package Box Contents', icon: 'devices', items: [['SIM Compatibility', 'Dual Nano-SIM + Multi-eSIM'], ['Network & Wi-Fi', '5G Sub-6GHz, Wi-Fi 7, BT 5.3, UWB'], ['Audio / Biometrics', 'AKG Stereo, Ultrasonic Fingerprint'], ['Package Contents', 'S24 Ultra + S Pen, Type-C Cable, SIM Pin']]}
       ],
-      breakdown: {5: 92, 4: 6, 3: 2, 2: 0, 1: 0},
-      reviews: [
-        {name: 'Brian Omondi', city: 'Nairobi', when: '2 days ago', rating: 5, text: 'Exceptional zoom camera and battery easily lasts 1.5 days under heavy 5G usage. Delivered to Westlands in under 2 hours after placing the order online. Very impressed with Daisolve\'s speed and authentic packaging!'},
-        {name: 'Faith Wanjiku', city: 'Mombasa', when: '1 week ago', rating: 5, text: 'The new Gorilla Armor anti-glare display is a gamechanger down here in coastal sunshine—zero glare outdoors. Lipa na M-PESA checkout was totally seamless.'},
-        {name: 'Kevin Kiprop', city: 'Eldoret', when: '2 weeks ago', rating: 5, text: 'Upgraded from S22 Ultra and the flat display with S Pen is vastly superior. Galaxy AI Note Assistance saves me hours drafting work summaries. Checked the IMEI on the Samsung Kenya warranty portal and it was 100% genuine.'}
-      ]
     }
   };
   (window.DAI_CATALOG || []).forEach(function (p) { if (DETAILS[p.id]) p.details = Object.assign({}, DETAILS[p.id], p.details); });
