@@ -33,7 +33,8 @@ RewriteRule ^product/([^/]+)/?$ /shop/$1 [L,R=301]
 # 4) Clean URL -> real file (internal, the address bar does not change)
 RewriteRule ^home/?$ index.html [L]
 RewriteRule ^shop/?$ shop.html [L]
-RewriteRule ^shop/[^/]+/?$ product-default.html [L]
+# product pages go through PHP so shared links show the product photo and price
+RewriteRule ^shop/[^/]+/?$ product.php [L]
 RewriteRule ^brands/?$ brands.html [L]
 RewriteRule ^brands/(samsung|apple|nokia|redmi|realmi|oppo|tecno|infinix|itel|villaon|vivo|honor|zte|modio|elimutab|ex-uk)/?$ $1.html [L]
 RewriteRule ^blog/?$ blog.html [L]
@@ -67,6 +68,9 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(html|php)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  <Files "og-product-image.php">
+    Header set Cache-Control "public, max-age=86400"
+  </Files>
   <Files "admin.html">
     Header set X-Robots-Tag "noindex, nofollow"
   </Files>

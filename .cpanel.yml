@@ -5,5 +5,5 @@ deployment:
     - /bin/cp -f *.html /home/daisolve/public_html/
     - /bin/cp -f *.js /home/daisolve/public_html/
     - /bin/cp -f *.png *.jpg *.ico /home/daisolve/public_html/
-    - /bin/cp -f robots.txt sitemap.php /home/daisolve/public_html/
+    - /bin/cp -f robots.txt *.php /home/daisolve/public_html/
     - /bin/rm -f /home/daisolve/public_html/serve.js
