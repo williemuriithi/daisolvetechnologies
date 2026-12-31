@@ -96,7 +96,7 @@
       document.body.appendChild(pop);
       document.addEventListener('keydown', onKey);
       pop.querySelector('.x').focus();
-      timer = setTimeout(close, 10000);
+      timer = setTimeout(close, 100000);
     };
     var pic = new Image();
     pic.onload = pic.onerror = show;
