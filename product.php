@@ -16,6 +16,7 @@ if (!$p) { echo $html; exit; }
 $name  = trim((string) $p['name']);
 $price = 'KSh ' . number_format((float) $p['price']);
 $title = "$name - $price | Daisolve";
+$pageTitle = "$name Price in Kenya | Daisolve";   /* what Google shows; matches seo.js */
 $short = trim((string) ($p['details']['shortDesc'] ?? ''));
 $desc  = "$price. " . ($short !== '' ? $short : "Buy the $name from Daisolve Technologies, Jamia Shopping Mall, Nairobi.");
 if (mb_strlen($desc) > 200) $desc = preg_replace('/\s+\S*$/u', '', mb_substr($desc, 0, 197)) . '...';
@@ -32,7 +33,7 @@ $html = preg_replace('#<title>.*?</title>\s*#s', '', $html, 1);
 $html = preg_replace('#<meta\s+(?:name|property)="(?:description|og:[^"]*|twitter:[^"]*|product:[^"]*)"[^>]*>\s*#', '', $html);
 $html = preg_replace('#<link\s+rel="canonical"[^>]*>\s*#', '', $html);
 
-$tags = '<title>' . e($title) . '</title>' . "\n" .
+$tags = '<title>' . e($pageTitle) . '</title>' . "\n" .
         '<meta name="description" content="' . e($desc) . '"/>' . "\n" .
         '<link rel="canonical" href="' . e($url) . '"/>' . "\n";
 foreach (['og:site_name' => 'Daisolve Technologies', 'og:locale' => 'en_KE', 'og:type' => 'product', 'og:title' => $title,
@@ -45,4 +46,36 @@ foreach (['twitter:card' => 'summary_large_image', 'twitter:title' => $title, 't
 }
 /* right after the charset tag, near the top, where preview robots look first */
 $html = preg_replace_callback('#<meta charset="utf-8"\s*/?>#i', function ($m) use ($tags) { return $m[0] . "\n" . $tags; }, $html, 1);
+
+/* ---- For Google: the product's text is in the page itself. site.js replaces this block once it runs. ---- */
+$d     = is_array($p['details'] ?? null) ? $p['details'] : [];
+$brand = trim((string) ($p['brand'] ?? ''));
+$photoUrl = $photo === '' ? '' : (preg_match('#^https?://#i', $photo) ? $photo : DAI_ORIGIN . '/' . ltrim($photo, '/'));
+$stock = isset($p['stock']) && (int) $p['stock'] <= 0 ? 'OutOfStock' : 'InStock';
+
+$product = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $name, 'sku' => (string) $p['id'],
+    'description' => $short !== '' ? $short : $desc,
+    'offers' => ['@type' => 'Offer', 'url' => $url, 'priceCurrency' => 'KES', 'price' => (string) (float) $p['price'],
+        'availability' => "https://schema.org/$stock", 'seller' => ['@type' => 'Organization', 'name' => 'Daisolve Technologies']]];
+if ($photoUrl !== '') $product['image'] = [$photoUrl];
+if ($brand !== '') $product['brand'] = ['@type' => 'Brand', 'name' => $brand];
+$ld = '<script type="application/ld+json">' . json_encode($product, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) . '</script>';
+$html = preg_replace_callback('#</head>#i', function () use ($ld) { return $ld . "\n</head>"; }, $html, 1);
+
+$body = '<article class="max-w-3xl mx-auto px-margin md:px-margin-desktop py-8">'
+      . '<h1 class="text-headline-md font-headline-md text-price-primary">' . e("$name Price in Kenya") . '</h1>'
+      . '<p class="mt-2 font-bold text-price-primary">' . e($price) . '</p>';
+if ($photoUrl !== '') $body .= '<img class="mt-4 max-h-96 mx-auto" src="' . e($photoUrl) . '" alt="' . e($name) . '"/>';
+if ($short !== '') $body .= '<p class="mt-4">' . e($short) . '</p>';
+foreach (preg_split('/\n\s*\n/', (string) ($d['longDesc'] ?? '')) as $para) {
+    if (trim($para) !== '') $body .= '<p class="mt-3 text-secondary">' . e(trim($para)) . '</p>';
+}
+foreach ((array) ($d['specs'] ?? []) as $g) {
+    if (empty($g['items'])) continue;
+    $body .= '<h2 class="mt-6 font-bold text-price-primary">' . e($g['title'] ?? '') . '</h2><ul class="mt-1">';
+    foreach ($g['items'] as $it) if (isset($it[0], $it[1])) $body .= '<li>' . e($it[0]) . ': ' . e($it[1]) . '</li>';
+    $body .= '</ul>';
+}
+$body .= '<p class="mt-6">Buy from Daisolve Technologies, Jamia Shopping Mall, Nairobi CBD. <a class="text-primary underline" href="/shop">See all phones</a></p></article>';
+$html = preg_replace_callback('#(<main[^>]*id="productPage"[^>]*>).*?(</main>)#s', function ($m) use ($body) { return $m[1] . $body . $m[2]; }, $html, 1);
 echo $html;
