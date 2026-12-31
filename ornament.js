@@ -15,7 +15,7 @@
   document.head.appendChild(css);
 
   var img = document.createElement('img');
-  img.src = '/xmas-ornament.png'; img.alt = ''; img.className = 'dai-orn';
+  img.src = '/xmas-ornament.webp'; img.alt = ''; img.className = 'dai-orn';
 
   /* the Home / Shop All Phones bar where the page has one, otherwise the header */
   function hang() {
@@ -96,7 +96,7 @@
       document.body.appendChild(pop);
       document.addEventListener('keydown', onKey);
       pop.querySelector('.x').focus();
-      timer = setTimeout(close, 100000);
+      timer = setTimeout(close, 10000);
     };
     var pic = new Image();
     pic.onload = pic.onerror = show;
