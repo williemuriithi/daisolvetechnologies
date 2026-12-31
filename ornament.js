@@ -42,23 +42,23 @@
     var style = document.createElement('style');
     style.textContent =
       '#daiPop{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,15,30,.72);font-family:Inter,system-ui,sans-serif;animation:daiFade .3s ease}' +
-      '#daiPop .box{position:relative;display:flex;flex-direction:column;width:100%;max-width:400px;max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;color:#fff;text-align:center;' +
+      '#daiPop .box{position:relative;display:flex;flex-direction:row;align-items:stretch;width:100%;max-width:440px;max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;color:#fff;text-align:left;' +
       'background:radial-gradient(circle at 20% 10%,#c21b33,#8f1022 45%,#4d0712);box-shadow:0 24px 70px rgba(0,0,0,.5);animation:daiIn .4s cubic-bezier(.2,1.3,.4,1)}' +
-      '#daiPop .santa{display:block;height:min(230px,30vh);margin:14px auto 0;flex:0 0 auto}' +
-      '#daiPop .copy{padding:12px 22px 22px}' +
+      '#daiPop .santa{display:block;width:40%;height:auto;margin:0;align-self:flex-end;flex:0 0 auto}' +
+      '#daiPop .copy{flex:1;min-width:0;padding:54px 14px 18px 8px}' +
       '#daiPop .tag{display:inline-block;background:#ffd86b;color:#5a0a15;border-radius:99px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}' +
-      '#daiPop h2{margin:10px 0 8px;font-size:21px;line-height:1.25;font-weight:800;color:#fff}' +
+      '#daiPop h2{margin:10px 0 8px;font-size:18px;line-height:1.25;font-weight:800;color:#fff}' +
       '#daiPop h2 em{font-style:normal;color:#ffd86b}' +
-      '#daiPop p{margin:0;font-size:14px;line-height:1.5;color:#ffe9ec}' +
-      '#daiPop ul{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:12px 0 0;padding:0;list-style:none;font-size:12px;font-weight:600}' +
+      '#daiPop p{margin:0;font-size:13px;line-height:1.5;color:#ffe9ec}' +
+      '#daiPop ul{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px 12px;margin:12px 0 0;padding:0;list-style:none;font-size:12px;font-weight:600}' +
       '#daiPop .btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}' +
-      '#daiPop .btns a{display:block;border-radius:12px;padding:12px;font-size:14px;font-weight:800;text-decoration:none;text-align:center}' +
+      '#daiPop .btns a{display:block;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:800;text-decoration:none;text-align:center}' +
       '#daiPop .shop{background:#ffd86b;color:#3d0610}#daiPop .wa{background:#1faa59;color:#fff}' +
       '#daiPop .x{position:absolute;top:10px;right:10px;z-index:1;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#8f1022;font-size:24px;line-height:1;cursor:pointer}' +
-      '#daiPop .time{position:absolute;left:0;top:0;height:4px;width:100%;background:#ffd86b;transform-origin:0 50%;animation:daiTime 30s linear forwards}' +
-      '@media (min-width:640px){#daiPop .box{flex-direction:row;align-items:stretch;max-width:700px;text-align:left}' +
-      '#daiPop .santa{height:420px;margin:0;align-self:flex-end}#daiPop .copy{padding:54px 30px 30px 20px;align-self:center}' +
-      '#daiPop h2{font-size:27px}#daiPop ul{justify-content:flex-start}}' +
+      '#daiPop .time{position:absolute;left:0;top:0;height:4px;width:100%;background:#ffd86b;transform-origin:0 50%;animation:daiTime 10s linear forwards}' +
+      '@media (min-width:640px){#daiPop .box{max-width:700px}#daiPop p{font-size:14px}#daiPop .btns a{font-size:14px;padding:12px}' +
+      '#daiPop .santa{width:auto;height:420px}#daiPop .copy{padding:54px 30px 30px 20px;align-self:center}' +
+      '#daiPop h2{font-size:27px}}' +
       '@keyframes daiFade{from{opacity:0}}@keyframes daiIn{from{transform:scale(.85);opacity:0}}@keyframes daiTime{to{transform:scaleX(0)}}' +
       '@media (prefers-reduced-motion:reduce){#daiPop,#daiPop .box{animation:none}}';
     document.head.appendChild(style);
@@ -96,7 +96,7 @@
       document.body.appendChild(pop);
       document.addEventListener('keydown', onKey);
       pop.querySelector('.x').focus();
-      timer = setTimeout(close, 100000);
+      timer = setTimeout(close, 10000);
     };
     var pic = new Image();
     pic.onload = pic.onerror = show;
