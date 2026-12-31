@@ -55,7 +55,7 @@
       '#daiPop .btns a{display:block;border-radius:12px;padding:12px;font-size:14px;font-weight:800;text-decoration:none;text-align:center}' +
       '#daiPop .shop{background:#ffd86b;color:#3d0610}#daiPop .wa{background:#1faa59;color:#fff}' +
       '#daiPop .x{position:absolute;top:10px;right:10px;z-index:1;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#8f1022;font-size:24px;line-height:1;cursor:pointer}' +
-      '#daiPop .time{position:absolute;left:0;top:0;height:4px;width:100%;background:#ffd86b;transform-origin:0 50%;animation:daiTime 10s linear forwards}' +
+      '#daiPop .time{position:absolute;left:0;top:0;height:4px;width:100%;background:#ffd86b;transform-origin:0 50%;animation:daiTime 30s linear forwards}' +
       '@media (min-width:640px){#daiPop .box{flex-direction:row;align-items:stretch;max-width:700px;text-align:left}' +
       '#daiPop .santa{height:420px;margin:0;align-self:flex-end}#daiPop .copy{padding:54px 30px 30px 20px;align-self:center}' +
       '#daiPop h2{font-size:27px}#daiPop ul{justify-content:flex-start}}' +
@@ -96,7 +96,7 @@
       document.body.appendChild(pop);
       document.addEventListener('keydown', onKey);
       pop.querySelector('.x').focus();
-      timer = setTimeout(close, 10000);
+      timer = setTimeout(close, 100000);
     };
     var pic = new Image();
     pic.onload = pic.onerror = show;
