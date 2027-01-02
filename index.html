@@ -1027,23 +1027,71 @@ document.addEventListener('dai-consent',function(e){var g=e.detail==='all'?'gran
 </nav>
 
 <script src="/catalog.js"></script><script src="/supabase-catalog.js"></script><script>
-/* Pin featured phones first (hero slider + Explore Our Phones). Order = priority. */
+/* Home page: hero slider picks + "Explore Our Phones" (up to 4 flagship models per brand). */
 (function () {
   var cat = window.DAI_CATALOG || []; if (!cat.length) return;
-  var PINS = ['iphone18promax', 'iphone17promax', 's26ultra', 'vivox300'];
   var norm = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
-  var used = {}, groups = [], heroPick = [];
-  PINS.forEach(function (key) {
-    var m = cat.filter(function (p) { return !used[p.id] && norm(p.name).indexOf(key) !== -1; });
-    /* for "vivox300" avoid Pro/Ultra/FE variants taking the base slot */
+
+  /* Hero slider. Order = priority. */
+  var heroPick = [];
+  ['iphone18promax', 'iphone17promax', 's26ultra', 'vivox300'].forEach(function (key) {
+    var m = cat.filter(function (p) { return heroPick.indexOf(p) === -1 && norm(p.name).indexOf(key) !== -1; });
     m.sort(function (a, b) { return (b.img ? 1 : 0) - (a.img ? 1 : 0) || norm(a.name).length - norm(b.name).length; });
-    m.forEach(function (p) { used[p.id] = 1; });
-    if (m.length) { heroPick.push(m[0]); groups.push(m); }
+    if (m.length) heroPick.push(m[0]);
   });
-  var pinned = [].concat.apply([], groups);
-  var rest = cat.filter(function (p) { return !used[p.id]; });
-  window.DAI_CATALOG = pinned.concat(rest);
   window.DAI_HERO_PICK = heroPick;
+
+  /* EDIT HERE. Brands show in this order. "top" lists models from most to least important;
+     anything not listed is ranked by price, highest first. */
+  var PER_BRAND = 4;
+  var BRANDS = [
+    { is: /samsung/, top: [/s26ultra/, /fold8ultra/, /fold8/, /flip8/, /s26plus/, /s26(?!fe)/, /s25ultra/] },
+    { is: /apple|iphone/, top: [/18promax/, /18pro/, /iphoneultra/, /17promax/, /17pro/, /16promax/] },
+    { is: /tecno/, top: [/phantom/, /camon50pro/, /camon50/, /camon40pro/, /spark50/] },
+    { is: /infinix/, top: [/zero/, /gt50pro/, /note60pro/, /note60/, /hot70/, /smart20/] },
+    { is: /redmi|xiaomi/, top: [/xiaomi17/, /note17promax/, /note17pro/, /note15proplus/, /note14proplus/, /note17/] },
+    { is: /oppo/, top: [/find/, /reno16(?!f)/, /reno16f/, /reno15pro/, /reno15f/, /a6pro/] },
+    { is: /vivo/, top: [/x300/, /x200/, /v70(?!fe)/, /v70fe/, /y31d/] },
+    { is: /itel/, top: [/city200/, /s26ultra/, /a05s/] },
+    { is: /honor/, top: [/magic/, /x9d/, /x7d/, /x6c/, /x5c/] }
+  ];
+  var NOT_PHONE = /airpod|buds|watch|\d\s*mm\b|adapter|charger|\btab\b|\bpad\b|tablet|cable|earphone/i;
+  var MIN_PRICE = 5000; /* keeps button (feature) phones out */
+
+  /* Same model in another colour or storage size counts once. */
+  function model(name) {
+    return norm(String(name).toLowerCase()
+      .replace(/\b\d{1,2}\s*\+\s*\d{2,3}\b|\b\d{1,2}\s*(gb\s*)?ram\b/g, ' ').replace(/\+/g, 'plus').replace(/\([^)]*\)/g, ' ')
+      .replace(/\d+\s*(gb|tb)\b|\d+\s*\/\s*\d+/g, ' ')
+      .replace(/\b(32|64|128|256|512)\b/g, ' ')
+      .replace(/\b(5g|4g|lte|e-?sim|dual sim|ram|rom|apple|iphone(?! ?ultra)|honor|samsung|galaxy|east africa)\b/g, ' ')
+      .replace(/\b(black|white|blue|green|gold|silver|gr[ae]y|titanium|natural|desert|burgundy|glacier|purple|violet|pink|orange|yellow|red)\b/g, ' '));
+  }
+
+  var featured = [];
+  BRANDS.forEach(function (b) {
+    var rank = function (p) {
+      var m = model(p.name);
+      for (var i = 0; i < b.top.length; i++) if (b.top[i].test(m)) return i;
+      return b.top.length;
+    };
+    var seen = {}, count = 0;
+    cat.filter(function (p) {
+      return !p.inDom && p.price >= MIN_PRICE && b.is.test(String(p.brand).toLowerCase()) && !NOT_PHONE.test(p.name);
+    }).sort(function (x, y) {
+      var rx = rank(x), ry = rank(y);
+      if (rx !== ry) return rx - ry;
+      /* same listed model: photo first, then the entry variant. Unlisted: most expensive first. */
+      if (rx < b.top.length) return (y.img ? 1 : 0) - (x.img ? 1 : 0) || x.price - y.price;
+      return y.price - x.price;
+    }).forEach(function (p) {
+      var m = model(p.name);
+      if (count < PER_BRAND && !seen[m]) { seen[m] = 1; count++; featured.push(p); }
+    });
+  });
+
+  window.DAI_CATALOG = featured.concat(cat.filter(function (p) { return featured.indexOf(p) === -1; }));
+  window.DAI_HOME_COUNT = featured.length;
 })();
 </script><script src="/cookies.js"></script><script>
 /* Hero slides come from the database: top products, newest list order */
@@ -1185,6 +1233,6 @@ daiArticles.load(function (list) {
       + '<p class="text-body-sm text-secondary mt-2 line-clamp-2">' + E(a.ex) + '</p></div></a>';
   }).join('');
 });
-</script><script src="/site.js"></script>
+</script><script src="/site.js?v=homebrands"></script>
 <script src="/ornament.js" defer></script>
 </body></html>

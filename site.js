@@ -104,7 +104,7 @@ let cart = store.get('cart', {});
 let wish = store.get('wish', []);
 let orders = store.get('orders', []);
 let session = store.get('session', null);
-const state = {cat: 'all', brands: [], q: '', sort: 'newest', shown: 8};
+const state = {cat: 'all', brands: [], q: '', sort: 'newest', shown: window.DAI_HOME_COUNT || 8};
 const PAGE = 4;
 
 function saveCart() { store.set('cart', cart); updateBadges(); renderCart(); }
@@ -267,7 +267,7 @@ function setFilters(o, scroll = true) {
   if (scroll) scrollToId('catalogue');
 }
 function clearFilters() {
-  state.cat = 'all'; state.brands = []; state.q = ''; state.sort = 'newest'; state.shown = 8;
+  state.cat = 'all'; state.brands = []; state.q = ''; state.sort = 'newest'; state.shown = window.DAI_HOME_COUNT || 8;
   setSortUI('newest');
 }
 function setSortUI(v) { const s = $('#sortSelect'); if (s) s.value = v; }
@@ -1081,7 +1081,7 @@ function init() {
   const sel = $('#sortSelect');
   if (sel && !$('option[value="discount"]', sel)) sel.insertAdjacentHTML('beforeend', '<option value="discount">Biggest Discount</option>');
   if (sel) sel.addEventListener('change', () => { state.sort = sel.value; render(); });
-  $$('.filter-tab').forEach(t => t.addEventListener('click', () => { state.cat = t.dataset.category; state.shown = 8; render(); }));
+  $$('.filter-tab').forEach(t => t.addEventListener('click', () => { state.cat = t.dataset.category; state.shown = window.DAI_HOME_COUNT || 8; render(); }));
   const viewAll = $$('#catalogue a').find(a => /View All/.test(a.textContent)); if (viewAll) viewAll.id = 'viewAllLink';
 
   // filter bar + empty state
@@ -1091,7 +1091,7 @@ function init() {
   // brand chips
   $$('.brand-chip').forEach(c => c.addEventListener('click', () => {
     const b = c.dataset.brand;
-    state.brands = state.brands.includes(b) ? [] : [b]; state.shown = 8; render();
+    state.brands = state.brands.includes(b) ? [] : [b]; state.shown = window.DAI_HOME_COUNT || 8; render();
     if (state.brands.length) scrollToId('catalogue');
   }));
 
