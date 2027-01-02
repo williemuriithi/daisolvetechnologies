@@ -38,7 +38,8 @@ RewriteRule ^shop/[^/]+/?$ product.php [L]
 RewriteRule ^brands/?$ brands.html [L]
 RewriteRule ^brands/(samsung|apple|nokia|redmi|realmi|oppo|tecno|infinix|itel|villaon|vivo|honor|zte|modio|elimutab|ex-uk)/?$ $1.html [L]
 RewriteRule ^blog/?$ blog.html [L]
-RewriteRule ^blog/[^/]+/?$ blog.html [L]
+# articles go through PHP so Google and shared links see the article itself
+RewriteRule ^blog/[^/]+/?$ blog-post.php [L]
 RewriteRule ^(wishlist|account|checkout|admin)/?$ $1.html [L]
 
 ErrorDocument 404 /404.html

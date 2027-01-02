@@ -6,7 +6,7 @@ require __DIR__ . '/og-lib.php';
 
 function dai_fallback($to) { header('Location: ' . $to, true, 302); exit; }
 
-$p = dai_product((string) ($_GET['id'] ?? ''));
+$p = isset($_GET['blog']) ? dai_article((string) $_GET['blog']) : dai_product((string) ($_GET['id'] ?? ''));
 $photo = $p ? dai_product_photo($p) : '';
 if ($photo === '') dai_fallback(DAI_ORIGIN . '/og-image.jpg');
 

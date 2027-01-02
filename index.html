@@ -1046,7 +1046,7 @@ document.addEventListener('dai-consent',function(e){var g=e.detail==='all'?'gran
   var PER_BRAND = 4;
   var BRANDS = [
     { is: /samsung/, top: [/s26ultra/, /fold8ultra/, /fold8/, /flip8/, /s26plus/, /s26(?!fe)/, /s25ultra/] },
-    { is: /apple|iphone/, top: [/18promax/, /18pro/, /iphoneultra/, /17promax/, /17pro/, /16promax/] },
+    { is: /apple|iphone/, top: [/18promax/, /duo/, /18pro/, /iphoneultra/, /17promax/, /17pro/, /16promax/] },
     { is: /tecno/, top: [/phantom/, /camon50pro/, /camon50/, /camon40pro/, /spark50/] },
     { is: /infinix/, top: [/zero/, /gt50pro/, /note60pro/, /note60/, /hot70/, /smart20/] },
     { is: /redmi|xiaomi/, top: [/xiaomi17/, /note17promax/, /note17pro/, /note15proplus/, /note14proplus/, /note17/] },
@@ -1055,7 +1055,7 @@ document.addEventListener('dai-consent',function(e){var g=e.detail==='all'?'gran
     { is: /itel/, top: [/city200/, /s26ultra/, /a05s/] },
     { is: /honor/, top: [/magic/, /x9d/, /x7d/, /x6c/, /x5c/] }
   ];
-  var NOT_PHONE = /airpod|buds|watch|\d\s*mm\b|adapter|charger|\btab\b|\bpad\b|tablet|cable|earphone/i;
+  var NOT_PHONE = /airpod|buds|watch|\d\s*mm\b|adapter|charger|dji|osmo|\btab\b|\bpad\b|tablet|cable|earphone/i;
   var MIN_PRICE = 5000; /* keeps button (feature) phones out */
 
   /* Same model in another colour or storage size counts once. */
@@ -1065,7 +1065,7 @@ document.addEventListener('dai-consent',function(e){var g=e.detail==='all'?'gran
       .replace(/\d+\s*(gb|tb)\b|\d+\s*\/\s*\d+/g, ' ')
       .replace(/\b(32|64|128|256|512)\b/g, ' ')
       .replace(/\b(5g|4g|lte|e-?sim|dual sim|ram|rom|apple|iphone(?! ?ultra)|honor|samsung|galaxy|east africa)\b/g, ' ')
-      .replace(/\b(black|white|blue|green|gold|silver|gr[ae]y|titanium|natural|desert|burgundy|glacier|purple|violet|pink|orange|yellow|red)\b/g, ' '));
+      .replace(/\b(black|white|blue|green|gold|silver|gr[ae]y|titanium|natural|desert|burgundy|glacier|purple|violet|pink|orange|yellow|red|night sky|star white)\b/g, ' '));
   }
 
   var featured = [];
@@ -1218,7 +1218,7 @@ document.addEventListener('dai-consent',function(e){var g=e.detail==='all'?'gran
     startTimer();
     updateSlideUI(0);
   })();
-</script><script src="/supabase-articles.js"></script><script>
+</script><script src="/supabase-articles.js?v=seo"></script><script>
 daiArticles.load(function (list) {
   var sec = document.getElementById('blog'), g = document.getElementById('blogGrid');
   if (!list.length) { sec.style.display = 'none'; return; }

@@ -34,6 +34,15 @@ function dai_product($id) {
     return $j[0];
 }
 
+/* Returns a published blog article, or null. */
+function dai_article($id) {
+    if ($id === '' || !preg_match('/^[A-Za-z0-9._+-]{1,160}$/', $id)) return null;
+    $key = dai_sb_key();
+    $r = dai_fetch(dai_sb_url() . '/rest/v1/articles?select=*&limit=1&published=eq.true&id=eq.' . rawurlencode($id), ['apikey: ' . $key, 'Authorization: Bearer ' . $key]);
+    $j = $r === null ? null : json_decode($r, true);
+    return empty($j[0]) ? null : $j[0];
+}
+
 /* The product's main photo: the "img" column, else the first extra photo. '' when it has none. */
 function dai_product_photo($p) {
     if (!empty($p['img'])) return (string) $p['img'];
